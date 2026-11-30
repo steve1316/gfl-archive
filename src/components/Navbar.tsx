@@ -34,7 +34,7 @@ const StoryIcon = uiUrl("story_icon.png");
 
 /** One entry in the search dropdown, grouped by its leading character. */
 interface SearchOption {
-	/** The heading this option groups under: a letter, or "0-9" for names starting with a digit. */
+	/** The heading this option groups under: a letter, or "#" for names starting with a digit. */
 	firstLetter: string;
 	/** The page the option opens, such as `/tdoll/65` or `/hoc/1`. Also what tells a doll and a HOC with the same id apart. */
 	path: string;
@@ -60,7 +60,7 @@ const options: SearchOption[] = [
 ]
 	.map((option) => {
 		const firstLetter = option.name.charAt(0).toUpperCase();
-		return { ...option, firstLetter: /[0-9]/.test(firstLetter) ? "0-9" : firstLetter };
+		return { ...option, firstLetter: /[0-9]/.test(firstLetter) ? "#" : firstLetter };
 	})
 	.sort((a, b) => a.firstLetter.localeCompare(b.firstLetter) || a.name.localeCompare(b.name));
 
@@ -122,7 +122,7 @@ const NAV_ITEMS = [
  * The heading a search option groups under.
  *
  * @param option The option.
- * @returns Its leading letter, or "0-9".
+ * @returns Its leading letter, or "#".
  */
 const groupByLetter = (option: SearchOption) => option.firstLetter;
 
