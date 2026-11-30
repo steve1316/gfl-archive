@@ -17,6 +17,15 @@ const STAGGER_MS = 450;
 /** How far each slice reaches into its neighbour, as a percentage of the hero's width, so neighbouring skins melt into each other. */
 const FEATHER = 9;
 
+/**
+ * A 3D tilt far too small to see, added to the zoom. Firefox rounds a flat layer's scaled width and height to whole pixels, and the two
+ * cross a pixel on different frames, so the slow zoom grew one side at a time. A 3D layer scales smoothly instead.
+ */
+const SMOOTH_SCALE = "perspective(1000px) rotateX(0.01deg)";
+
+/** How the zoom moves: eased in and out, so it starts and settles softly rather than at a constant speed. */
+const DRIFT_EASING = "cubic-bezier(0.37, 0, 0.63, 1)";
+
 const styles = {
 	// The whole backdrop, laid behind the carousel's cards and side buttons.
 	root: { position: "absolute", inset: 0, pointerEvents: "none" },
@@ -37,8 +46,11 @@ const styles = {
 		backgroundRepeat: "no-repeat",
 		backgroundSize: "170% auto",
 		backgroundPosition: "50% 22%",
+		// Kept on its own GPU layer, so each frame rescales the drawn art rather than painting it again.
+		willChange: "transform",
+		backfaceVisibility: "hidden",
 		animationPlayState: "var(--skin-drift-state)",
-		"@keyframes skinBackdropDrift": { from: { transform: "scale(1)" }, to: { transform: "scale(1.08)" } }
+		"@keyframes skinBackdropDrift": { from: { transform: `scale(1) ${SMOOTH_SCALE}` }, to: { transform: `scale(1.08) ${SMOOTH_SCALE}` } }
 	},
 	// Dims the art so the cards stay readable, and fades it into the hero's own colour at every edge.
 	scrim: (theme: Theme) => {
@@ -195,7 +207,7 @@ export default memo(function SkinBackdrop({ urls, dwellMs, blur, paused, reduceM
 	// Both memoised, so a tap that pauses the carousel re-renders only the root, not every slice.
 	const slices = useMemo(() => Array.from({ length: count }, (_, index) => sliceSx(index, count)), [count]);
 	const motion = useMemo<ArtMotion>(
-		() => ({ filter: blur ? "blur(3px)" : "none", animation: reduceMotion ? "none" : `skinBackdropDrift ${dwellMs + FADE_MS}ms linear forwards` }),
+		() => ({ filter: blur ? "blur(3px)" : "none", animation: reduceMotion ? "none" : `skinBackdropDrift ${dwellMs + FADE_MS}ms ${DRIFT_EASING} forwards` }),
 		[blur, reduceMotion, dwellMs]
 	);
 
