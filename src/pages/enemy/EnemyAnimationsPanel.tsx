@@ -36,36 +36,30 @@ interface EnemyAnimationsPanelProps {
  * @returns The card.
  */
 export default memo(function EnemyAnimationsPanel({ id, rig, sx }: EnemyAnimationsPanelProps) {
-	const [dorm, setDorm] = useState(false);
+	const [mode, setMode] = useState<"battle" | "dorm">("battle");
 
 	const names = useMemo(() => ({ battle: rig.anims.filter((name) => !DORM_ANIMATIONS.has(name)), dorm: rig.anims.filter((name) => DORM_ANIMATIONS.has(name)) }), [rig.anims]);
 
-	const rows = useMemo(() => {
-		if (names.dorm.length === 0) {
-			return [];
-		}
-		const modeRow: AnimationsCardRow<"battle" | "dorm"> = {
-			ariaLabel: "Animation mode",
-			value: dorm ? "dorm" : "battle",
-			options: [
-				{ value: "battle", label: "Battle" },
-				{ value: "dorm", label: "Dorm" }
-			],
-			onChange: (value) => setDorm(value === "dorm")
-		};
-		return [modeRow];
-	}, [names.dorm.length, dorm]);
+	const modeRow: AnimationsCardRow<"battle" | "dorm"> = {
+		ariaLabel: "Animation mode",
+		value: mode,
+		options: [
+			{ value: "battle", label: "Battle" },
+			{ value: "dorm", label: "Dorm" }
+		],
+		onChange: setMode
+	};
 
 	const stage = (
 		<SpineStage
 			skelUrl={enemySpineUrl(id, rig.skel, "skel")}
 			atlasUrl={enemySpineUrl(id, rig.atlas, "atlas")}
 			imageBase={enemySpineImageBase(id)}
-			anims={dorm ? names.dorm : names.battle}
+			anims={names[mode]}
 			label="Enemy chibi animation"
 			sx={ANIMATION_STAGE_SX}
 		/>
 	);
 
-	return <AnimationsCard lazy rows={rows} stage={stage} sx={sx} />;
+	return <AnimationsCard lazy rows={names.dorm.length > 0 ? [modeRow] : undefined} stage={stage} sx={sx} />;
 });

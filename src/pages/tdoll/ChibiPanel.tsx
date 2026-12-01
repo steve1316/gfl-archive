@@ -91,15 +91,12 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 		[live2dViewerLink]
 	);
 
-	const rows = useMemo(() => {
-		const modeRow: AnimationsCardRow<ChibiMode> = {
-			ariaLabel: "Animation mode",
-			value: mode,
-			options: [{ value: "battle", label: "Battle" }, { value: "dorm", label: "Dorm" }, ...(hasLive2d ? [{ value: "live2d" as const, label: "Live2D" }] : [])],
-			onChange: onSelectMode
-		};
-		return [modeRow];
-	}, [mode, hasLive2d, onSelectMode]);
+	const modeRow: AnimationsCardRow<ChibiMode> = {
+		ariaLabel: "Animation mode",
+		value: mode,
+		options: [{ value: "battle", label: "Battle" }, { value: "dorm", label: "Dorm" }, ...(hasLive2d ? [{ value: "live2d" as const, label: "Live2D" }] : [])],
+		onChange: onSelectMode
+	};
 
 	let stage = null;
 	if (mode === "live2d") {
@@ -141,5 +138,5 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 			</Box>
 		) : null;
 
-	return <AnimationsCard lazy rows={rows} stage={stage} below={below} sx={sx} />;
+	return <AnimationsCard lazy rows={[modeRow]} stage={stage} below={below} sx={sx} />;
 });

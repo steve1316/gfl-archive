@@ -29,30 +29,21 @@ interface HocAnimationsPanelProps {
  */
 export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelProps) {
 	const rigs = useMemo(() => [entry.combat, ...entry.crew], [entry]);
-	const [rigIndex, setRigIndex] = useState(0);
-	// Whether the Live2D option is selected, instead of one of the Spine rigs. Kept separate from `rigIndex` so leaving
-	// Live2D and coming back returns to the same rig.
-	const [live2dActive, setLive2dActive] = useState(false);
+	// The selected rig's index, or `live2d` for the HOC's Live2D model.
+	const [selection, setSelection] = useState<number | "live2d">(0);
+	const live2dActive = selection === "live2d";
 
-	const rig = rigs[rigIndex] ?? entry.combat;
+	const rig = (typeof selection === "number" ? rigs[selection] : undefined) ?? entry.combat;
 	const hasLive2d = hasHocLive2d(hocId);
 	// Gated on Live2D being selected, as on the doll page, since the motions are their own network request.
 	const motions = useHocLive2dMotions(hasLive2d && live2dActive ? hocId : undefined);
 
-	const rows = useMemo(() => {
-		const rigRow: AnimationsCardRow<number | "live2d"> = {
-			ariaLabel: "Rig",
-			value: live2dActive ? "live2d" : rigIndex,
-			options: [...rigs.map((_rig, index) => ({ value: index, label: index === 0 ? "Battle" : `Crew ${index}` })), ...(hasLive2d ? [{ value: "live2d" as const, label: "Live2D" }] : [])],
-			onChange: (value) => {
-				setLive2dActive(value === "live2d");
-				if (value !== "live2d") {
-					setRigIndex(value);
-				}
-			}
-		};
-		return [rigRow];
-	}, [rigs, rigIndex, live2dActive, hasLive2d]);
+	const rigRow: AnimationsCardRow<number | "live2d"> = {
+		ariaLabel: "Rig",
+		value: selection,
+		options: [...rigs.map((_rig, index) => ({ value: index, label: index === 0 ? "Battle" : `Crew ${index}` })), ...(hasLive2d ? [{ value: "live2d" as const, label: "Live2D" }] : [])],
+		onChange: setSelection
+	};
 
 	const stage = live2dActive ? (
 		<Live2dStage modelUrl={hocLive2dModelUrl(hocId)} motions={motions} label="HOC Live2D model" sx={ANIMATION_STAGE_SX} />
@@ -68,5 +59,5 @@ export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelP
 	);
 
 	// The card spans a whole row with nothing beside it to give it a height, so it holds one that keeps the stage about 340px tall.
-	return <AnimationsCard lazy rows={rows} stage={stage} sx={CARD_SX} />;
+	return <AnimationsCard lazy rows={[rigRow]} stage={stage} sx={CARD_SX} />;
 }
