@@ -1,8 +1,15 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+
+// MaterialUI imports
+import { Fab } from "@mui/material";
+
+// MaterialUI icon imports
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 import Live2dStage from "../../components/Live2dStage";
 import SpineStage from "../../components/SpineStage";
-import { ANIMATION_STAGE_SX, AnimationsCard } from "archive-kit";
+import { ANIMATION_STAGE_SX, AnimationsCard, FAB_EXPAND_SX } from "archive-kit";
 import type { AnimationsCardRow } from "archive-kit";
 import { hocLive2dModelUrl, hocSpineImageBase, hocSpineUrl } from "../../lib/assets";
 import { hasHocLive2d } from "../../lib/processData";
@@ -36,6 +43,15 @@ export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelP
 	const hasLive2d = hasHocLive2d(hocId);
 	// Gated on Live2D being selected, as on the doll page, since the motions are their own network request.
 	const motions = useHocLive2dMotions(hasLive2d && live2dActive ? hocId : undefined);
+	// Opens the full-page viewer, as on the doll card. Memoised, so the Live2D stage's memo holds across this card's own re-renders.
+	const live2dOverlay = useMemo(
+		() => (
+			<Fab color="primary" component={Link} to={`/hoc/${hocId}/live2d`} sx={FAB_EXPAND_SX} aria-label="view full-page Live2D model">
+				<ZoomOutMapIcon />
+			</Fab>
+		),
+		[hocId]
+	);
 
 	if (entry === undefined) {
 		return <AnimationsCard sx={CARD_SX} />;
@@ -50,7 +66,7 @@ export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelP
 	};
 
 	const stage = live2dActive ? (
-		<Live2dStage modelUrl={hocLive2dModelUrl(hocId)} motions={motions} label="HOC Live2D model" sx={ANIMATION_STAGE_SX} />
+		<Live2dStage modelUrl={hocLive2dModelUrl(hocId)} motions={motions} label="HOC Live2D model" overlay={live2dOverlay} resetCorner="left" sx={ANIMATION_STAGE_SX} />
 	) : (
 		<SpineStage
 			skelUrl={hocSpineUrl(hocId, rig.skel, "skel")}

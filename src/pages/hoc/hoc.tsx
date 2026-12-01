@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 // MaterialUI imports
-import { Box, CardMedia, Chip, Container, Grid, Paper, Typography } from "@mui/material";
+import { Box, CardMedia, Chip, Container, Fab, Grid, Paper, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
+// MaterialUI icon imports
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
+
 // Component imports
-import { ANIMATIONS_COLUMN_WIDTH, ArtPlaceholder, HOC_CARD_ASPECT, LoadError, ScrollToTop } from "archive-kit";
+import { ANIMATIONS_COLUMN_WIDTH, ArtPlaceholder, FAB_EXPAND_SX, HOC_CARD_ASPECT, LoadError, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import HocAnimationsPanel from "./HocAnimationsPanel";
 import HocSkillsPanel from "./HocSkillsPanel";
@@ -27,7 +30,9 @@ const styles = {
 	heroBesideAnimations: { minWidth: { md: "55%" } },
 	animationsColumn: { width: { md: ANIMATIONS_COLUMN_WIDTH.md, lg: ANIMATIONS_COLUMN_WIDTH.lg } },
 	hero: { display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: { xs: 2, md: 3 } },
-	fullArt: { width: "100%", aspectRatio: "2 / 1", objectFit: "cover", borderRadius: "8px", display: "block", mb: 2 },
+	// Holds the full art and its expand button, which sits in the art's bottom-right corner.
+	fullArtBox: { position: "relative", mb: 2 },
+	fullArt: { width: "100%", aspectRatio: "2 / 1", objectFit: "cover", borderRadius: "8px", display: "block" },
 	art: { width: { xs: 160, sm: 220 }, aspectRatio: HOC_CARD_ASPECT, flex: "none", borderRadius: "8px", overflow: "hidden" },
 	name: { fontWeight: 700 },
 	facts: { display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }
@@ -102,7 +107,14 @@ export default function HOCPage() {
 					{/* Art, name, class and the crew description, with the Animations card beside it from md up */}
 					<Grid size={showAnimations ? { xs: 12, md: "grow" } : 12} sx={showAnimations ? styles.heroBesideAnimations : undefined}>
 						<Paper sx={styles.section} variant="outlined">
-							{hasFullArt ? <CardMedia component="img" image={hocFullArtUrl(hoc.id)} alt={`${hoc.name} artwork`} sx={styles.fullArt} /> : null}
+							{hasFullArt ? (
+								<Box sx={styles.fullArtBox}>
+									<CardMedia component="img" image={hocFullArtUrl(hoc.id)} alt={`${hoc.name} artwork`} sx={styles.fullArt} />
+									<Fab color="primary" component={Link} to={`/hoc/${hoc.id}/art`} sx={FAB_EXPAND_SX} aria-label="view full art">
+										<ZoomOutMapIcon />
+									</Fab>
+								</Box>
+							) : null}
 							<Box sx={styles.hero}>
 								{heroArt}
 								<Box sx={styles.facts}>

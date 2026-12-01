@@ -18,6 +18,8 @@ import "./styles.css";
 /** The HOC pages load on first visit, since few readers open them and they would otherwise add ~4.5 KB gzip to every route. */
 const HOCIndex = lazy(() => import("./pages/hoc_index/hoc_index"));
 const HOCPage = lazy(() => import("./pages/hoc/hoc"));
+const HocArt = lazy(() => import("./pages/hoc_art/hoc_art"));
+const HocLive2d = lazy(() => import("./pages/hoc_live2d/hoc_live2d"));
 
 /** The Fairy pages load on first visit, for the same reason as the HOC pages. */
 const FairyIndex = lazy(() => import("./pages/fairy_index/fairy_index"));
@@ -60,6 +62,22 @@ export default function App() {
 						element={
 							<Suspense>
 								<HOCIndex />
+							</Suspense>
+						}
+					/>
+					<Route
+						path="/hoc/:id/art"
+						element={
+							<Suspense>
+								<HocArt />
+							</Suspense>
+						}
+					/>
+					<Route
+						path="/hoc/:id/live2d"
+						element={
+							<Suspense>
+								<HocLive2d />
 							</Suspense>
 						}
 					/>
