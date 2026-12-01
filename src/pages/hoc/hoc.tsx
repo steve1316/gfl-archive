@@ -9,7 +9,7 @@ import type { SxProps, Theme } from "@mui/material";
 import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 // Component imports
-import { ANIMATIONS_COLUMN_WIDTH, ArtPlaceholder, FAB_EXPAND_SX, HOC_CARD_ASPECT, LoadError, ScrollToTop, useDocumentMeta } from "archive-kit";
+import { ArtPlaceholder, FAB_EXPAND_SX, HOC_CARD_ASPECT, LoadError, ScrollToTop, useDocumentMeta } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import HocAnimationsPanel from "./HocAnimationsPanel";
 import HocSkillsPanel from "./HocSkillsPanel";
@@ -18,6 +18,7 @@ import HocStatsPanel from "./HocStatsPanel";
 import { hocCardUrl, hocFullArtUrl } from "../../lib/assets";
 import { formatBuildTime } from "../../lib/buildTime";
 import { loadHocSpineRigs } from "../../lib/data";
+import { ANIMATIONS_COLUMN_SX, HERO_BESIDE_ANIMATIONS_SX } from "../../lib/layout";
 import { hasHocArt } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import type { HocSpineEntry } from "../../types/spine";
@@ -26,9 +27,6 @@ const styles = {
 	page: { pt: 2, pb: 3, maxWidth: 1800, mx: "auto" },
 	section: { p: { xs: 2, md: 2.5 }, height: "100%" },
 	sectionHeading: { mb: 1.5 },
-	// The doll page's first row: the hero grows beside the shared Animations column, but never below 55% of the row.
-	heroBesideAnimations: { minWidth: { md: "55%" } },
-	animationsColumn: { width: { md: ANIMATIONS_COLUMN_WIDTH.md, lg: ANIMATIONS_COLUMN_WIDTH.lg } },
 	hero: { display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: { xs: 2, md: 3 } },
 	// Holds the full art and its expand button, which sits in the art's bottom-right corner.
 	fullArtBox: { position: "relative", mb: 2 },
@@ -100,7 +98,7 @@ export default function HOCPage() {
 			<Container sx={styles.page} maxWidth={false}>
 				<Grid container spacing={2}>
 					{/* Art, name, class and the crew description, with the Animations card beside it from md up */}
-					<Grid size={showAnimations ? { xs: 12, md: "grow" } : 12} sx={showAnimations ? styles.heroBesideAnimations : undefined}>
+					<Grid size={showAnimations ? { xs: 12, md: "grow" } : 12} sx={showAnimations ? HERO_BESIDE_ANIMATIONS_SX : undefined}>
 						<Paper sx={styles.section} variant="outlined">
 							{hasFullArt ? (
 								<Box sx={styles.fullArtBox}>
@@ -131,7 +129,7 @@ export default function HOCPage() {
 					</Grid>
 
 					{showAnimations ? (
-						<Grid size={{ xs: 12, md: "auto" }} sx={styles.animationsColumn}>
+						<Grid size={{ xs: 12, md: "auto" }} sx={ANIMATIONS_COLUMN_SX}>
 							<HocAnimationsPanel key={hoc.id} hocId={hoc.id} entry={spineEntry} />
 						</Grid>
 					) : null}

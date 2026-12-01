@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // Component imports
-import { ANIMATIONS_COLUMN_WIDTH, LoadError, PageBackdrop, ScrollToTop, useDocumentMeta } from "archive-kit";
+import { LoadError, PageBackdrop, ScrollToTop, useDocumentMeta } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import ChibiPanel from "./ChibiPanel";
 import type { ChibiMode } from "./ChibiPanel";
@@ -17,6 +17,7 @@ import type { SxProps, Theme } from "@mui/material";
 
 import { skinFormKey } from "../../lib/assets";
 import { loadDollDetails, loadSpineRigs } from "../../lib/data";
+import { ANIMATIONS_BESIDE_HERO_SX, ANIMATIONS_COLUMN_SX, HERO_BESIDE_ANIMATIONS_SX } from "../../lib/layout";
 import { useSkinLive2dForms } from "../../lib/useLive2dMotions";
 import type { SpineDollEntry } from "../../types/spine";
 import type { TDoll as TDollData, TDollForm, TDollWithDetails } from "../../types/tdoll";
@@ -46,14 +47,6 @@ const styles = {
 		backgroundColor: alpha(theme.palette.background.paper, 0.7),
 		backdropFilter: "blur(6px)"
 	}),
-	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait, and still ending level
-	// with the hero so its stage can take the slack.
-	besideHero: { mt: { md: 3 }, height: { md: "calc(100% - 24px)" } },
-	// The Animations card's column, the kit's fixed width shared with AK. Below md it is a grid fraction like the cards around it.
-	animationsColumn: { width: { md: ANIMATIONS_COLUMN_WIDTH.md, lg: ANIMATIONS_COLUMN_WIDTH.lg } },
-	// The hero grows into whatever the Animations column leaves. Its floor keeps Stats from also fitting in that first row, so Stats still wraps
-	// below with Abilities.
-	heroBesideAnimations: { minWidth: { md: "55%" } },
 	// The two sections under the hero share a row from a medium screen up, so they fill it to the taller one.
 	// Narrower screens keep natural heights, where equalising would pair a card with the taller Animations one.
 	rowSection: {
@@ -437,7 +430,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 				<Grid container spacing={2}>
 					{/************** T-Doll's hero: portrait, name, rarity, type, skin pills, Mod toggle, profile and spec sheet **************/}
 					{/* Without the Animations card the hero takes the whole first row, so Stats and Abilities still pair up below it. */}
-					<Grid size={showAnimations ? { xs: 12, md: "grow" } : { xs: 12 }} sx={[{ order: 0 }, showAnimations && styles.heroBesideAnimations]}>
+					<Grid size={showAnimations ? { xs: 12, md: "grow" } : { xs: 12 }} sx={[{ order: 0 }, showAnimations && HERO_BESIDE_ANIMATIONS_SX]}>
 						<DollHero
 							name={tdoll.selected.name}
 							id={tdoll.selected.id}
@@ -510,7 +503,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 					</Grid>
 
 					{showAnimations ? (
-						<Grid size={{ xs: 12, sm: 6, md: "auto" }} sx={[{ order: { xs: 3, sm: 2, md: 1 } }, styles.animationsColumn]}>
+						<Grid size={{ xs: 12, sm: 6, md: "auto" }} sx={[{ order: { xs: 3, sm: 2, md: 1 } }, ANIMATIONS_COLUMN_SX]}>
 							<ChibiPanel
 								mode={chibiMode}
 								onSelectMode={setChibiMode}
@@ -520,7 +513,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 								live2dSkinKey={live2dSkinKey}
 								live2dVariants={live2dVariants}
 								hasLive2d={hasLive2d}
-								sx={styles.besideHero}
+								sx={ANIMATIONS_BESIDE_HERO_SX}
 							/>
 						</Grid>
 					) : null}
