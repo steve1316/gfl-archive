@@ -57,11 +57,11 @@ interface Live2dModel {
 	/** The model's textures. pixi.js caches them by URL, so another model loaded from the same files holds the very same objects. */
 	textures: { destroy(destroyBase?: boolean): void }[];
 	/**
-	 * Free the model and its textures.
+	 * Free the model and its display objects. Its textures are left to {@link dropModel}, since other models may share them.
 	 *
-	 * @param options Which of its children and textures to destroy along with it.
+	 * @param options Whether to destroy its children along with it.
 	 */
-	destroy(options?: { children?: boolean; texture?: boolean; baseTexture?: boolean }): void;
+	destroy(options?: { children?: boolean }): void;
 }
 
 /** Options accepted by `Live2DModel.from`. */
@@ -128,9 +128,9 @@ interface PixiApplication {
 	 * Tear the application down and release its WebGL context.
 	 *
 	 * @param removeView Whether to also detach the canvas from the DOM. False here since the caller owns the canvas element.
-	 * @param stageOptions Whether to also destroy the stage's children, their textures and base textures.
+	 * @param stageOptions Whether to also destroy the stage's children. Textures are left to {@link dropModel}, since other models may share them.
 	 */
-	destroy(removeView: boolean, stageOptions: { children: boolean; texture: boolean; baseTexture: boolean }): void;
+	destroy(removeView: boolean, stageOptions: { children: boolean }): void;
 }
 
 /** The pixi.js global `settings` object, narrowed to the one flag this module sets. */
@@ -176,6 +176,18 @@ let live2dPixi: PixiGlobal | undefined;
 
 /** The currently mounted stage, if any. Kept so creating another stage can destroy this one first. */
 let currentStage: Live2dStage | undefined;
+
+/** One of a model's textures, shared through pixi.js's URL cache with every other model loaded from the same file. */
+type Live2dTexture = Live2dModel["textures"][number];
+
+/** Models loaded and not yet dropped, on any stage or runtime. Their textures are never destroyed. */
+const liveModels = new Set<Live2dModel>();
+
+/** Textures of dropped models, waiting for {@link sweepTextures} to find them unused. */
+const orphanTextures = new Set<Live2dTexture>();
+
+/** Model loads still in flight. Each may already hold cached textures that no model owns yet. */
+let pendingLoads = 0;
 
 /**
  * Inject one script and wait for it.
@@ -292,9 +304,9 @@ export async function createLive2dStage(canvas: HTMLCanvasElement, modelUrl: str
 	// has to destroy it itself or its WebGL context leaks silently.
 	let model: Live2dModel;
 	try {
-		model = await PIXI.live2d.Live2DModel.from(modelUrl, { autoInteract: false });
+		model = await loadModel(PIXI, modelUrl, { autoInteract: false });
 	} catch (error) {
-		app.destroy(false, { children: true, texture: true, baseTexture: true });
+		app.destroy(false, { children: true });
 		throw error;
 	}
 
@@ -341,8 +353,9 @@ export async function createLive2dStage(canvas: HTMLCanvasElement, modelUrl: str
 				return;
 			}
 			destroyed = true;
+			dropModel(model);
 			// removeView is false: the canvas element belongs to the caller, only the renderer and its WebGL context go here.
-			app.destroy(false, { children: true, texture: true, baseTexture: true });
+			app.destroy(false, { children: true });
 			if (currentStage === stage) {
 				currentStage = undefined;
 			}
@@ -353,20 +366,61 @@ export async function createLive2dStage(canvas: HTMLCanvasElement, modelUrl: str
 }
 
 /**
- * Destroy a model the stage no longer shows, keeping every texture the model replacing it shares. Two forms of one character often use the
- * same texture file, and destroying it would leave the new model drawing as black shapes.
- *
- * @param old The model going away.
- * @param next The model taking its place.
+ * Destroy every orphaned texture no live model uses. Waits while any load is in flight, since pixi.js may already have handed that load a
+ * cached texture an orphan still points at. Destroying it then leaves the new model drawing black, which happened when a reader switched
+ * away from a model and back before its first load finished.
  */
-function retireModel(old: Live2dModel, next: Live2dModel): void {
-	const shared = new Set(next.textures);
-	for (const texture of old.textures) {
-		if (!shared.has(texture)) {
+function sweepTextures(): void {
+	if (pendingLoads > 0) {
+		return;
+	}
+	const inUse = new Set<Live2dTexture>();
+	for (const model of liveModels) {
+		for (const texture of model.textures) {
+			inUse.add(texture);
+		}
+	}
+	for (const texture of orphanTextures) {
+		if (!inUse.has(texture)) {
 			texture.destroy(true);
 		}
 	}
-	old.destroy({ children: true });
+	orphanTextures.clear();
+}
+
+/**
+ * Load a model and count it as live until {@link dropModel}. Every model load goes through here, so {@link sweepTextures} knows what is in flight.
+ *
+ * @param PIXI The Live2D runtime's own `PIXI`.
+ * @param modelUrl URL of the model's `model3.json`.
+ * @param options Options for `Live2DModel.from`.
+ * @returns The loaded model.
+ */
+async function loadModel(PIXI: PixiGlobal, modelUrl: string, options: Live2dModelOptions): Promise<Live2dModel> {
+	pendingLoads += 1;
+	try {
+		const model = await PIXI.live2d.Live2DModel.from(modelUrl, options);
+		liveModels.add(model);
+		return model;
+	} finally {
+		pendingLoads -= 1;
+		sweepTextures();
+	}
+}
+
+/**
+ * Destroy a model, and its textures once nothing else uses them. Two forms of one character often share a texture file, and so does the
+ * same model open on the card and in the viewer.
+ *
+ * @param model The model going away.
+ */
+function dropModel(model: Live2dModel): void {
+	liveModels.delete(model);
+	for (const texture of model.textures) {
+		orphanTextures.add(texture);
+	}
+	model.destroy({ children: true });
+	sweepTextures();
 }
 
 /**
@@ -412,15 +466,13 @@ export async function createLive2dRuntime(host: HTMLElement): Promise<StageRunti
 
 	return {
 		async load(modelUrl, signal) {
-			const next = await PIXI.live2d.Live2DModel.from(modelUrl, { autoInteract: false, autoUpdate: false });
+			const next = await loadModel(PIXI, modelUrl, { autoInteract: false, autoUpdate: false });
 			if (signal.aborted) {
-				// Its textures stay in pixi.js's cache, since the model on stage or a newer load may share them.
-				next.destroy({ children: true });
+				dropModel(next);
 				return null;
 			}
 			if (model) {
-				app.stage.removeChild(model);
-				retireModel(model, next);
+				dropModel(model);
 			}
 			model = next;
 			fitModel(model, width, height);
@@ -447,8 +499,11 @@ export async function createLive2dRuntime(host: HTMLElement): Promise<StageRunti
 			app.render();
 		},
 		dispose() {
-			app.destroy(true, { children: true, texture: true, baseTexture: true });
-			model = null;
+			if (model) {
+				dropModel(model);
+				model = null;
+			}
+			app.destroy(true, { children: true });
 		}
 	};
 }
