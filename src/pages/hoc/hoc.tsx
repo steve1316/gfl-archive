@@ -6,7 +6,7 @@ import { Box, CardMedia, Chip, Container, Grid, Paper, Typography } from "@mui/m
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { ArtPlaceholder, HOC_CARD_ASPECT, LoadError, ScrollToTop } from "archive-kit";
+import { ANIMATIONS_COLUMN_WIDTH, ArtPlaceholder, HOC_CARD_ASPECT, LoadError, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import HocAnimationsPanel from "./HocAnimationsPanel";
 import HocSkillsPanel from "./HocSkillsPanel";
@@ -20,9 +20,12 @@ import { useHocs } from "../../lib/useHocs";
 import type { HocSpineEntry } from "../../types/spine";
 
 const styles = {
-	page: { pt: 2, pb: 3, maxWidth: 1200, mx: "auto" },
+	page: { pt: 2, pb: 3, maxWidth: 1800, mx: "auto" },
 	section: { p: { xs: 2, md: 2.5 }, height: "100%" },
 	sectionHeading: { mb: 1.5 },
+	// The doll page's first row: the hero grows beside the shared Animations column, but never below 55% of the row.
+	heroBesideAnimations: { minWidth: { md: "55%" } },
+	animationsColumn: { width: { md: ANIMATIONS_COLUMN_WIDTH.md, lg: ANIMATIONS_COLUMN_WIDTH.lg } },
 	hero: { display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: { xs: 2, md: 3 } },
 	fullArt: { width: "100%", aspectRatio: "2 / 1", objectFit: "cover", borderRadius: "8px", display: "block", mb: 2 },
 	art: { width: { xs: 160, sm: 220 }, aspectRatio: HOC_CARD_ASPECT, flex: "none", borderRadius: "8px", overflow: "hidden" },
@@ -98,8 +101,8 @@ export default function HOCPage() {
 			<ScrollToTop />
 			<Container sx={styles.page} maxWidth={false}>
 				<Grid container spacing={2}>
-					{/* Art, name, class and the crew description */}
-					<Grid size={12}>
+					{/* Art, name, class and the crew description, with the Animations card beside it from md up */}
+					<Grid size={spineEntry ? { xs: 12, md: "grow" } : 12} sx={spineEntry ? styles.heroBesideAnimations : undefined}>
 						<Paper sx={styles.section} variant="outlined">
 							{hasFullArt ? <CardMedia component="img" image={hocFullArtUrl(hoc.id)} alt={`${hoc.name} artwork`} sx={styles.fullArt} /> : null}
 							<Box sx={styles.hero}>
@@ -121,6 +124,12 @@ export default function HOCPage() {
 							</Box>
 						</Paper>
 					</Grid>
+
+					{spineEntry ? (
+						<Grid size={{ xs: 12, md: "auto" }} sx={styles.animationsColumn}>
+							<HocAnimationsPanel key={hoc.id} hocId={hoc.id} entry={spineEntry} />
+						</Grid>
+					) : null}
 
 					<Grid size={{ xs: 12, md: 6 }}>
 						<Paper sx={styles.section} variant="outlined">
@@ -174,12 +183,6 @@ export default function HOCPage() {
 							<HocSkillsPanel key={hoc.id} skills={hoc.skills} />
 						</Paper>
 					</Grid>
-
-					{spineEntry ? (
-						<Grid size={12}>
-							<HocAnimationsPanel key={hoc.id} hocId={hoc.id} entry={spineEntry} />
-						</Grid>
-					) : null}
 				</Grid>
 			</Container>
 		</main>
