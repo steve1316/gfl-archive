@@ -10,10 +10,10 @@ import CloseIcon from "@mui/icons-material/Close";
 
 import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { hocFullArtUrl } from "../../lib/assets";
-import { hasHocArt } from "../../lib/processData";
+import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
+import { hasHocArt, hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import NotFound404 from "../../not_found_404";
-import { HocViewerSwitch } from "../hoc/HocViewerSwitch";
 
 const styles = {
 	root: { position: "fixed", inset: 0, bgcolor: "common.black", zIndex: (theme: Theme) => theme.zIndex.modal, display: "flex", flexDirection: "column" },
@@ -64,7 +64,7 @@ export default function HocArt() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{hoc?.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
-				{hosted ? <HocViewerSwitch hocId={hoc.id} mode="art" /> : null}
+				{hosted ? <ArtLive2dSwitch mode="art" otherTo={hasHocLive2d(hoc.id) ? `/hoc/${hoc.id}/live2d` : null} /> : null}
 				{hosted ? <ArtZoomControls zoom={zoom} /> : null}
 			</Box>
 

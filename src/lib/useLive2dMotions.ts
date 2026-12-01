@@ -65,6 +65,16 @@ export function motionTabs(motions: readonly Live2dMotion[]): AnimationTab[] {
 }
 
 /**
+ * Every distinct quote a model's motions speak, for the kit's `QuoteLine`, which keeps the height of the longest one.
+ *
+ * @param motions The model's motions, or nothing while they load.
+ * @returns The quotes in the index's own order, without blanks or repeats.
+ */
+export function motionQuotes(motions: readonly Live2dMotion[] | null | undefined): string[] {
+	return [...new Set((motions ?? []).flatMap((entry) => (entry.line ? [entry.line] : [])))];
+}
+
+/**
  * Load one model's Live2D data by id, shared by every hook below that keys off a single id since they only differ in which loader
  * they call.
  *

@@ -13,7 +13,7 @@ import SpineStage from "../../components/SpineStage";
 import { ANIMATION_STAGE_SX, AnimationsCard, AnimationsToggleRow, FAB_EXPAND_SX, QuoteLine } from "archive-kit";
 import type { AnimationsCardRow } from "archive-kit";
 import { skinLive2dModelUrl, spineImageBase, spineUrl } from "../../lib/assets";
-import { resolveSkinLive2dVariant, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
+import { motionQuotes, resolveSkinLive2dVariant, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
 import type { SpineRig } from "../../types/spine";
 
 /** Which animation source is on screen: the battle rig, the dorm rig, or the skin's Live2D model. */
@@ -76,7 +76,7 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 	// Read with ?? rather than a strict null check, since fairy and HOC motions omit `line` entirely, not just null it.
 	const dialogueLine = motions?.find((entry) => entry.model3Group === motion)?.line ?? null;
 	// Each distinct quote this model has, so the card keeps one height as motions with and without a quote take turns.
-	const quotes = useMemo(() => [...new Set((motions ?? []).flatMap((entry) => (entry.line ? [entry.line] : [])))], [motions]);
+	const quotes = useMemo(() => motionQuotes(motions), [motions]);
 
 	// Opens the full-page viewer on the exact combination this card is showing right now.
 	const live2dViewerLink = `/tdoll/${normalId}/live2d?form=${live2dForm}&skin=${live2dSkinKey}&variant=${variant}`;

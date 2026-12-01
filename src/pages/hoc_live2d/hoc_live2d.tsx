@@ -10,12 +10,12 @@ import CloseIcon from "@mui/icons-material/Close";
 
 import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { hocLive2dModelUrl } from "../../lib/assets";
-import { hasHocLive2d } from "../../lib/processData";
+import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
+import { hasHocArt, hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import { motionTabs, useHocLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
 import NotFound404 from "../../not_found_404";
-import { HocViewerSwitch } from "../hoc/HocViewerSwitch";
 
 const styles = {
 	root: { position: "fixed", inset: 0, bgcolor: "common.black", zIndex: (theme: Theme) => theme.zIndex.modal, display: "flex", flexDirection: "column" },
@@ -83,7 +83,7 @@ export default function HocLive2d() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{hoc?.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
-				{hosted ? <HocViewerSwitch hocId={hoc.id} mode="live2d" /> : null}
+				{hosted ? <ArtLive2dSwitch mode="live2d" otherTo={hasHocArt(hoc.id, "full") ? `/hoc/${hoc.id}/art` : null} /> : null}
 				{hosted ? <ArtZoomControls zoom={zoom} /> : null}
 			</Box>
 

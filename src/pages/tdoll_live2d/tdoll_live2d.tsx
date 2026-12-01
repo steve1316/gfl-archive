@@ -12,7 +12,7 @@ import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, QuoteLine, useD
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
-import { motionTabs, resolveSkinLive2dVariant, useSkinLive2dForms, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
+import { motionQuotes, motionTabs, resolveSkinLive2dVariant, useSkinLive2dForms, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
 import NotFound404 from "../../not_found_404";
 import type { TDoll } from "../../types/tdoll";
@@ -187,7 +187,7 @@ export default function TDollLive2d() {
 	const activeMotion = motions?.find((entry) => entry.model3Group === live2dStage.motion);
 	const dialogueLine = activeMotion?.line ?? null;
 	// Each distinct quote this model has. The stage would otherwise grow and shrink as motions with and without one take turns.
-	const quotes = useMemo(() => [...new Set((motions ?? []).flatMap((entry) => (entry.line ? [entry.line] : [])))], [motions]);
+	const quotes = useMemo(() => motionQuotes(motions), [motions]);
 
 	useEffect(() => {
 		let active = true;
