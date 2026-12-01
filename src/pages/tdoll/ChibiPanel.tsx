@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 // MaterialUI imports
-import { Box, Fab, Typography } from "@mui/material";
+import { Box, Fab } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // MaterialUI icon imports
@@ -10,7 +10,7 @@ import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 import Live2dStage from "../../components/Live2dStage";
 import SpineStage from "../../components/SpineStage";
-import { ANIMATION_STAGE_SX, AnimationsCard, AnimationsToggleRow, FAB_EXPAND_SX } from "archive-kit";
+import { ANIMATION_STAGE_SX, AnimationsCard, AnimationsToggleRow, FAB_EXPAND_SX, QuoteLine } from "archive-kit";
 import type { AnimationsCardRow } from "archive-kit";
 import { skinLive2dModelUrl, spineImageBase, spineUrl } from "../../lib/assets";
 import { resolveSkinLive2dVariant, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
@@ -22,11 +22,7 @@ export type ChibiMode = "battle" | "dorm" | "live2d";
 const styles = {
 	// The Live2D Normal/Damaged row and dialogue line sit under the caption, so they keep a gap above.
 	below: { mt: 1 },
-	dialogueLine: {
-		mt: 1,
-		fontStyle: "italic",
-		color: "text.secondary"
-	}
+	dialogueLine: { mt: 1, color: "text.secondary" }
 } satisfies Record<string, SxProps<Theme>>;
 
 /** Props for ChibiPanel. */
@@ -79,6 +75,8 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 
 	// Read with ?? rather than a strict null check, since fairy and HOC motions omit `line` entirely, not just null it.
 	const dialogueLine = motions?.find((entry) => entry.model3Group === motion)?.line ?? null;
+	// Each distinct quote this model has, so the card keeps one height as motions with and without a quote take turns.
+	const quotes = useMemo(() => [...new Set((motions ?? []).flatMap((entry) => (entry.line ? [entry.line] : [])))], [motions]);
 
 	// Opens the full-page viewer on the exact combination this card is showing right now.
 	const live2dViewerLink = `/tdoll/${normalId}/live2d?form=${live2dForm}&skin=${live2dSkinKey}&variant=${variant}`;
@@ -115,7 +113,7 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 	}
 
 	const showVariants = mode === "live2d" && hasBothVariants;
-	const showLine = mode === "live2d" && Boolean(dialogueLine);
+	const showLine = mode === "live2d" && quotes.length > 0;
 	const below =
 		showVariants || showLine ? (
 			<Box sx={styles.below}>
@@ -130,11 +128,7 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 						onChange={setVariantPreference}
 					/>
 				) : null}
-				{showLine ? (
-					<Typography variant="body2" sx={styles.dialogueLine}>
-						{dialogueLine}
-					</Typography>
-				) : null}
+				{showLine ? <QuoteLine lines={quotes} active={dialogueLine} sx={styles.dialogueLine} /> : null}
 			</Box>
 		) : null;
 

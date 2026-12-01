@@ -8,7 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, QuoteLine, useViewerClose, useZoomPan } from "archive-kit";
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
@@ -48,9 +48,7 @@ const styles = {
 	footer: { display: "flex", flexDirection: "column", alignItems: "center", gap: 1, p: 1 },
 	pickerRow: { display: "flex", gap: 1, flexWrap: "wrap", justifyContent: "center", "& .MuiToggleButton-root": { color: "common.white" } },
 	tiles: { display: "flex", flexWrap: "wrap", justifyContent: "center", listStyle: "none", p: 0, m: 0, gap: 0.5 },
-	// Every quote sits in the same grid cell, so the area keeps the height of the longest one whichever motion is playing.
-	quoteArea: { display: "grid", alignSelf: "stretch", mt: 0.5, "& > *": { gridArea: "1 / 1" } },
-	dialogueLine: { fontStyle: "italic", color: "common.white", opacity: 0.85, textAlign: "center", px: 2 }
+	quoteLine: { mt: 0.5, color: "common.white", opacity: 0.85 }
 } satisfies Record<string, SxProps<Theme>>;
 
 /**
@@ -363,15 +361,7 @@ export default function TDollLive2d() {
 						))}
 					</Box>
 
-					{quotes.length > 0 ? (
-						<Box sx={styles.quoteArea} aria-live="polite">
-							{quotes.map((quote) => (
-								<Typography key={quote} variant="body2" sx={styles.dialogueLine} style={{ visibility: quote === dialogueLine ? "visible" : "hidden" }}>
-									{quote}
-								</Typography>
-							))}
-						</Box>
-					) : null}
+					<QuoteLine lines={quotes} active={dialogueLine} sx={styles.quoteLine} />
 				</Box>
 			) : null}
 		</Box>
