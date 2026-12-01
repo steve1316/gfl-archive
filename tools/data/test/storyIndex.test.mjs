@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { FALLBACK_COVER, missionNumber, pickCover, repairMojibake } from "../../story/chapter_meta.mjs";
+import { FALLBACK_COVER, missionNumber, pickCover, readCoverFocus, repairMojibake, staleFocusKeys } from "../../story/chapter_meta.mjs";
 
 test("a main story mission is numbered by its first scene code", () => {
 	assert.equal(missionNumber(1, 0, "5-1-1"), "5-1-1");
@@ -55,4 +55,33 @@ test("no curated cover and no published background gives the generic room", () =
 		pickCover(undefined, ["white"], new Set(), () => {}),
 		FALLBACK_COVER
 	);
+});
+
+test("a focus of two percents is kept as written", () => {
+	const warnings = [];
+	const focus = readCoverFocus({ "cg.2-6": "40% 22%", "13cg2": "0% 100%" }, (message) => warnings.push(message));
+	assert.deepEqual(
+		[...focus],
+		[
+			["cg.2-6", "40% 22%"],
+			["13cg2", "0% 100%"]
+		]
+	);
+	assert.deepEqual(warnings, []);
+});
+
+test("a focus that is not two percents from 0 to 100 warns and is dropped", () => {
+	const warnings = [];
+	const focus = readCoverFocus({ a: "40%,22%", b: "140% 20%", c: 40, d: "40% 22%" }, (message) => warnings.push(message));
+	assert.deepEqual([...focus.keys()], ["d"]);
+	assert.equal(warnings.length, 3);
+	assert.match(warnings[0], /^a: /);
+});
+
+test("a focus key with no matching cover is reported", () => {
+	const focus = new Map([
+		["cg.2-6", "40% 22%"],
+		["gone", "50% 10%"]
+	]);
+	assert.deepEqual(staleFocusKeys(focus, new Set(["cg.2-6"])), ["gone"]);
 });

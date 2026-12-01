@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { missionNumber, pickCover, repairMojibake } from "./chapter_meta.mjs";
+import { missionNumber, pickCover, readCoverFocus, repairMojibake, staleFocusKeys } from "./chapter_meta.mjs";
 import { storyTracks } from "./music_titles.mjs";
 import { parseScript } from "./parse_avg.mjs";
 
@@ -39,6 +39,9 @@ const SCENE_DIR = path.join(OUT_DIR, "scenes");
 
 /** The curated cover for each chapter, by chapter id. A chapter missing here falls back to its own art. */
 const COVERS_FILE = path.join("tools", "story", "covers.json");
+
+/** The hand-picked focus point for each cover, by cover code. A cover missing here is centred. */
+const FOCUS_FILE = path.join("tools", "data", "story_cover_focus.json");
 
 /** The published asset list, read to tell which backgrounds a cover can use. */
 const MANIFEST_FILE = "assets-manifest.json";
@@ -179,6 +182,8 @@ export function buildStory(upstream, dir) {
 	const covers = JSON.parse(fs.readFileSync(COVERS_FILE, "utf8"));
 	const published = new Set(JSON.parse(fs.readFileSync(MANIFEST_FILE, "utf8")).story?.backgrounds ?? []);
 	const coverWarnings = [];
+	const focusWarnings = [];
+	const focus = readCoverFocus(fs.existsSync(FOCUS_FILE) ? JSON.parse(fs.readFileSync(FOCUS_FILE, "utf8")) : {}, (message) => focusWarnings.push(message));
 
 	// Which chapter owns each campaign id, so a mission can find its chapter.
 	const chapterOf = new Map();
@@ -262,11 +267,23 @@ export function buildStory(upstream, dir) {
 			mission.scripts.flatMap((name) => scenes.get(name).beats.flatMap((beat) => beat.ops.filter((op) => op.type === "background").map((op) => op.value ?? "")))
 		);
 		const cover = pickCover(covers[row.id], shown, published, (message) => coverWarnings.push(`${row.id} ${row.name}: ${message}`));
-		index.chapters.push({ id: row.id, label: row.label, name: row.name, type: row.type, order: row.order, missions: listed.length, cover });
+		index.chapters.push({
+			id: row.id,
+			label: row.label,
+			name: row.name,
+			type: row.type,
+			order: row.order,
+			missions: listed.length,
+			cover,
+			...(focus.has(cover) && { coverFocus: focus.get(cover) })
+		});
 		chapters.set(row.id, { id: row.id, missions: listed });
 	}
 
 	index.chapters.sort((left, right) => left.order - right.order);
+	for (const code of staleFocusKeys(focus, new Set(index.chapters.map((chapter) => chapter.cover)))) {
+		focusWarnings.push(`${code} matches no cover`);
+	}
 	return {
 		index,
 		chapters,
@@ -278,6 +295,7 @@ export function buildStory(upstream, dir) {
 			unknownTags,
 			missingScripts,
 			coverWarnings,
+			focusWarnings,
 			// Every track the scenes play, for the importer's title step.
 			tracks: storyTracks(scenes)
 		}

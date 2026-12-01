@@ -104,6 +104,8 @@ export interface StoryChapterSummary {
 	missions: number;
 	/** The background drawn behind the chapter's row and banner, as a published scene code. */
 	cover: string;
+	/** Where the cover is anchored when cropped, as a CSS background position such as `40% 22%`. Absent means centred. */
+	coverFocus?: string;
 }
 
 /** The story index: every chapter, without their missions or scenes. */
