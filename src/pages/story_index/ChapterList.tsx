@@ -7,7 +7,7 @@ import type { SxProps, Theme } from "@mui/material";
 import { storyBackgroundUrl } from "../../lib/assets";
 import type { StoryChapterSummary } from "../../types/story";
 import type { ChapterGroup } from "./groups";
-import { pane } from "./styles";
+import { pane, stickyPane } from "./styles";
 
 /** How far past the visible list a row's art starts loading, so it is usually in place before the row scrolls in. */
 const ART_MARGIN = "200px 0px";
@@ -24,12 +24,6 @@ function belowNavbar(toolbar: object): Record<string, unknown> {
 }
 
 const styles = {
-	// Pinned below the navbar with the page's own top padding above it and the same again below. The pane is only sticky on desktop
-	// widths, where the theme's toolbar is its `sm`-and-up height.
-	sticky: (theme: Theme) => {
-		const navbar = (theme.mixins.toolbar[theme.breakpoints.up("sm")] as { minHeight: number }).minHeight;
-		return { position: "sticky", top: `calc(${navbar}px + ${theme.spacing(3)})`, maxHeight: `calc(100vh - ${navbar}px - ${theme.spacing(6)})`, overflowY: "auto" };
-	},
 	pageHeading: (theme: Theme) => belowNavbar(theme.mixins.toolbar),
 	heading: { position: "sticky", top: 0, zIndex: 2, display: "block", px: 1.75, pt: 1.5, pb: 0.75, bgcolor: "background.paper", color: "text.secondary" }
 } satisfies Record<string, SxProps<Theme>>;
@@ -156,7 +150,7 @@ function ChapterList({ groups, selected, sticky, onIntent }: ChapterListProps) {
 	}, [selected, sticky]);
 
 	return (
-		<Box ref={paneRef} component="nav" aria-label="Story chapters" sx={[pane, sticky && styles.sticky]}>
+		<Box ref={paneRef} component="nav" aria-label="Story chapters" sx={[pane, sticky && stickyPane]}>
 			{groups.map((group) => (
 				<Box key={group.title} component="section">
 					<Typography component="h2" variant="overline" sx={[styles.heading, !sticky && styles.pageHeading]}>

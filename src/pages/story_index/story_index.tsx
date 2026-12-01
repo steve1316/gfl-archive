@@ -105,13 +105,16 @@ export default function StoryIndexPage() {
 		return <Navigate to="/story" replace />;
 	}
 
+	// Keyed by chapter, so the desktop pane, which scrolls inside itself, opens each chapter at its top.
 	const panel = open && (
 		<ChapterPanel
+			key={open.summary.id}
 			summary={open.summary}
 			group={open.group}
 			chapter={loaded[open.summary.id] ?? null}
 			failed={failedChapter === open.summary.id}
 			onRetry={retryChapter}
+			sticky={!phone}
 			backTo={phone ? "/story" : undefined}
 		/>
 	);
