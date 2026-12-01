@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import { Box, Typography, alpha, styled } from "@mui/material";
@@ -6,10 +7,28 @@ import type { SxProps, Theme } from "@mui/material";
 
 import type { StoryChapterSummary } from "../../types/story";
 import type { ChapterGroup } from "./groups";
-import { coverLayer, coverLayerStyle, pane } from "./styles";
+import { storyBackgroundUrl } from "../../lib/assets";
+import { pane } from "./styles";
 
 /** How far past the visible list a row's art starts loading, so it is usually in place before the row scrolls in. */
 const ART_MARGIN = "200px 0px";
+
+/**
+ * The inline style for a row's cover layer: the art, anchored at its focus point and scaled up around that point.
+ * The `.art` box clips it, so a zoom of 1 or more always fills the box. With no framing picked, the stylesheet's centre applies.
+ *
+ * @param chapter The chapter whose cover and framing to draw.
+ * @returns The layer's inline style.
+ */
+function coverLayerStyle(chapter: StoryChapterSummary): CSSProperties {
+	const framing = chapter.coverFraming;
+	return {
+		backgroundImage: `url("${storyBackgroundUrl(chapter.cover)}")`,
+		backgroundPosition: framing?.position,
+		transformOrigin: framing?.position,
+		transform: framing?.zoom ? `scale(${framing.zoom})` : undefined
+	};
+}
 
 /**
  * The toolbar mixin with each `minHeight` as `top`, so a heading on the phone list sticks just under the fixed navbar at every breakpoint.
@@ -61,7 +80,7 @@ const ChapterLink = styled(RouterLink)(({ theme }) => {
 			opacity: 0.55,
 			transition: "opacity .2s"
 		},
-		"& .art > span": { ...coverLayer, backgroundSize: "100% auto" },
+		"& .art > span": { position: "absolute", inset: 0, backgroundSize: "100% auto", backgroundPosition: "50% 50%", backgroundRepeat: "no-repeat" },
 		"& .art::after": { content: '""', position: "absolute", inset: 0, background: `linear-gradient(90deg, ${paper} 0%, ${alpha(paper, 0)} 50%)` },
 		"&:hover .art, &[aria-current] .art, &:focus-visible .art": { opacity: 1 },
 		"&[aria-current]": { boxShadow: `inset 3px 0 ${theme.palette.secondary.main}` },

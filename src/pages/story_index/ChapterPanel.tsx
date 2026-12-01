@@ -7,13 +7,14 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import { LoadError } from "archive-kit";
 import type { StoryChapter, StoryChapterSummary } from "../../types/story";
-import { coverLayer, coverLayerStyle, pane } from "./styles";
+import { storyBackgroundUrl } from "../../lib/assets";
+import { pane } from "./styles";
 
 /** The most placeholder rows drawn while a chapter loads. The longest chapter has 94 missions, which is far more than fits on screen. */
 const SKELETON_ROWS = 8;
 
-/** The height of every chapter banner, desktop and phone alike. The cover framings in `tools/data/story_cover_focus.json` were picked at this height. */
-const BANNER_HEIGHT = 240;
+/** The tallest a chapter banner grows. Below it the banner shows the cover's whole 16:9 picture, and above it the picture is cropped around its centre. */
+const BANNER_MAX_HEIGHT = 700;
 
 const styles = {
 	banner: {
@@ -21,26 +22,24 @@ const styles = {
 		display: "flex",
 		flexDirection: "column",
 		justifyContent: "flex-end",
-		minHeight: BANNER_HEIGHT,
+		// The covers are squares with the 16:9 picture between black bars, so a 16:9 box at full width shows the picture and trims the bars.
+		aspectRatio: "16 / 9",
+		maxHeight: BANNER_MAX_HEIGHT,
 		px: 2.5,
 		pt: 2.25,
 		pb: 2,
 		borderBottom: 1,
-		borderColor: "divider",
-		overflow: "hidden",
-		// Keeps the art layer's negative z-index inside the banner, under the gradient and the text.
-		isolation: "isolate",
+		borderColor: "common.black",
+		backgroundSize: "100% auto",
+		backgroundPosition: "center",
+		backgroundRepeat: "no-repeat",
 		"&::before": {
 			content: '""',
 			position: "absolute",
 			inset: 0,
-			background: (theme: Theme) => {
-				const paper = theme.palette.background.paper;
-				return `linear-gradient(180deg, ${alpha(paper, 0.13)} 0%, ${alpha(paper, 0.67)} 55%, ${paper} 100%)`;
-			}
+			background: (theme: Theme) => `linear-gradient(180deg, transparent 45%, ${theme.palette.common.black} 100%)`
 		},
-		"& > *": { position: "relative" },
-		"& > .art": { ...coverLayer, zIndex: -1, backgroundSize: "cover" }
+		"& > *": { position: "relative" }
 	},
 	back: { position: "absolute", top: 8, left: 8, bgcolor: (theme: Theme) => alpha(theme.palette.background.paper, 0.7), "&:hover": { bgcolor: "background.paper" } },
 	group: { color: "text.secondary" },
@@ -94,8 +93,7 @@ function ChapterPanel({ summary, group, chapter, failed, onRetry, backTo }: Chap
 
 	return (
 		<Box component="section" aria-labelledby="story-chapter-title" sx={pane}>
-			<Box sx={styles.banner}>
-				<span className="art" style={coverLayerStyle(summary)} />
+			<Box sx={styles.banner} style={{ backgroundImage: `url("${storyBackgroundUrl(summary.cover)}")` }}>
 				{backTo && (
 					<IconButton component={RouterLink} to={backTo} aria-label="All chapters" sx={styles.back}>
 						<ArrowBackIcon />
