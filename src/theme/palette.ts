@@ -1,4 +1,4 @@
-import type { PaletteOptions } from "@mui/material";
+import type { ArchivePaletteOptions } from "archive-kit";
 
 /**
  * The palette, "Warm steel".
@@ -84,7 +84,7 @@ export const INGREDIENT_COLOURS = {
 // The palette
 
 /** The only palette the site has. */
-export const darkPalette: PaletteOptions = {
+export const darkPalette: ArchivePaletteOptions = {
 	mode: "dark",
 	primary: { main: "#ff8a1f", contrastText: "#0f1114" },
 	secondary: { main: "#2fd6d6", contrastText: "#0f1114" },
