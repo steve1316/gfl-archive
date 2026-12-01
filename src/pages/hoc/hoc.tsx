@@ -30,8 +30,7 @@ const styles = {
 	fullArt: { width: "100%", aspectRatio: "2 / 1", objectFit: "cover", borderRadius: "8px", display: "block", mb: 2 },
 	art: { width: { xs: 160, sm: 220 }, aspectRatio: HOC_CARD_ASPECT, flex: "none", borderRadius: "8px", overflow: "hidden" },
 	name: { fontWeight: 700 },
-	facts: { display: "flex", flexDirection: "column", gap: 1, minWidth: 0 },
-	infoRow: { display: "flex", justifyContent: "space-between", gap: 2, py: 0.75, borderBottom: 1, borderColor: "divider", "&:last-of-type": { borderBottom: 0 } }
+	facts: { display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }
 } satisfies Record<string, SxProps<Theme>>;
 
 /**
@@ -112,7 +111,7 @@ export default function HOCPage() {
 										{hoc.name}
 									</Typography>
 									<Typography variant="body2" color="text.secondary">
-										HOC #{hoc.id} · Released {hoc.released}
+										HOC #{hoc.id} · Released {hoc.released} · Support range {hoc.range} node{hoc.range === 1 ? "" : "s"} · Production {formatBuildTime(hoc.productionSeconds)}
 									</Typography>
 									<Box>
 										<Chip label={hoc.className} color="primary" variant="outlined" size="small" />
@@ -142,40 +141,6 @@ export default function HOCPage() {
 					</Grid>
 
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Paper sx={styles.section} variant="outlined">
-							<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
-								Info
-							</Typography>
-							<Box sx={styles.infoRow}>
-								<Typography variant="body2" color="text.secondary">
-									Class
-								</Typography>
-								<Typography variant="body2">{hoc.className}</Typography>
-							</Box>
-							<Box sx={styles.infoRow}>
-								<Typography variant="body2" color="text.secondary">
-									Support range
-								</Typography>
-								<Typography variant="body2">
-									{hoc.range} node{hoc.range === 1 ? "" : "s"}
-								</Typography>
-							</Box>
-							<Box sx={styles.infoRow}>
-								<Typography variant="body2" color="text.secondary">
-									Production time
-								</Typography>
-								<Typography variant="body2">{formatBuildTime(hoc.productionSeconds)}</Typography>
-							</Box>
-							<Box sx={styles.infoRow}>
-								<Typography variant="body2" color="text.secondary">
-									Released
-								</Typography>
-								<Typography variant="body2">{hoc.released}</Typography>
-							</Box>
-						</Paper>
-					</Grid>
-
-					<Grid size={12}>
 						<Paper sx={styles.section} variant="outlined">
 							<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
 								Skills
