@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { FALLBACK_COVER, missionNumber, pickCover, readCoverFocus, repairMojibake, staleFocusKeys } from "../../story/chapter_meta.mjs";
+import { FALLBACK_COVER, missionNumber, pickCover, repairMojibake } from "../../story/chapter_meta.mjs";
 
 test("a main story mission is numbered by its first scene code", () => {
 	assert.equal(missionNumber(1, 0, "5-1-1"), "5-1-1");
@@ -55,46 +55,4 @@ test("no curated cover and no published background gives the generic room", () =
 		pickCover(undefined, ["white"], new Set(), () => {}),
 		FALLBACK_COVER
 	);
-});
-
-test("a framing with a position and an optional zoom is kept as written", () => {
-	const warnings = [];
-	const focus = readCoverFocus({ "cg.2-6": { position: "40.5% 22%" }, "13cg2": { position: "0% 100%", zoom: 1.35 }, edge: { position: "100% 0%", zoom: 3 } }, (message) => warnings.push(message));
-	assert.deepEqual(
-		[...focus],
-		[
-			["cg.2-6", { position: "40.5% 22%" }],
-			["13cg2", { position: "0% 100%", zoom: 1.35 }],
-			["edge", { position: "100% 0%", zoom: 3 }]
-		]
-	);
-	assert.deepEqual(warnings, []);
-});
-
-test("a framing with a bad position or a zoom outside 1 to 3 warns and is dropped", () => {
-	const warnings = [];
-	const focus = readCoverFocus(
-		{
-			a: { position: "40%,22%" },
-			b: { position: "140% 20%" },
-			c: "40% 22%",
-			d: { position: "40% 22%", zoom: 0.5 },
-			e: { position: "40% 22%", zoom: "2" },
-			f: { position: "40% 22%", zoom: 3.5 },
-			g: { position: "40% 22%", zoom: null },
-			h: { position: "40% 22%", zoom: 2 }
-		},
-		(message) => warnings.push(message)
-	);
-	assert.deepEqual([...focus.keys()], ["h"]);
-	assert.equal(warnings.length, 7);
-	assert.match(warnings[0], /^a: /);
-});
-
-test("a focus key with no matching cover is reported", () => {
-	const focus = new Map([
-		["cg.2-6", { position: "40% 22%" }],
-		["gone", { position: "50% 10%" }]
-	]);
-	assert.deepEqual(staleFocusKeys(focus, new Set(["cg.2-6"])), ["gone"]);
 });

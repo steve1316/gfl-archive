@@ -203,9 +203,6 @@ async function main() {
 	for (const message of story.coverWarnings) {
 		ctx.warnings.push(`story cover for chapter ${message}`);
 	}
-	for (const message of story.focusWarnings) {
-		ctx.warnings.push(`story cover focus ${message}`);
-	}
 	for (const [tag, count] of story.unknownTags) {
 		ctx.warnings.push(`story tag <${tag}> is not recognised by the parser, seen ${count} time${count === 1 ? "" : "s"}`);
 	}
