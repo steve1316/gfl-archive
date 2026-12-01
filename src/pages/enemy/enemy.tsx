@@ -44,6 +44,8 @@ const styles = {
 		backgroundColor: alpha(theme.palette.background.paper, 0.7),
 		backdropFilter: "blur(6px)"
 	}),
+	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait.
+	besideHero: { mt: { md: 3 } },
 	// The cards sharing a row fill it to the taller one from a medium screen up.
 	rowSection: {
 		height: { md: "100%" },
@@ -235,7 +237,7 @@ function EnemyDetail({ family, initialId }: EnemyDetailProps) {
 					{/************** The chibi, with the doll page's own controls **************/}
 					{rig !== null ? (
 						<Grid size={{ xs: 12, sm: 6, md: 5, lg: 4 }} sx={{ order: { xs: 3, sm: 2, md: 1 } }}>
-							<Paper sx={styles.section} variant="outlined">
+							<Paper sx={[styles.section, styles.besideHero]} variant="outlined">
 								<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
 									Animations
 								</Typography>

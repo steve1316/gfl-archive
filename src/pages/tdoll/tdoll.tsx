@@ -49,6 +49,8 @@ const styles = {
 		backgroundColor: alpha(theme.palette.background.paper, 0.7),
 		backdropFilter: "blur(6px)"
 	}),
+	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait.
+	besideHero: { mt: { md: 3 } },
 	// The two sections under the hero share a row from a medium screen up, so they fill it to the taller one.
 	// Narrower screens keep natural heights, where equalising would pair a card with the taller Animations one.
 	rowSection: {
@@ -516,7 +518,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 
 					{showAnimations ? (
 						<Grid size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }} sx={{ order: { xs: 3, sm: 2, md: 1 } }}>
-							<Paper sx={styles.section} variant="outlined">
+							<Paper sx={[styles.section, styles.besideHero]} variant="outlined">
 								<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
 									Animations
 								</Typography>
