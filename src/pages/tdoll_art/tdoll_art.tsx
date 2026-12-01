@@ -87,6 +87,24 @@ function live2dRoute(dollId: number, key: string, modSkin: boolean, damaged: boo
 }
 
 /**
+ * A copy of the viewer's query with one parameter set or removed, keeping the others such as `mod`.
+ *
+ * @param params The current query.
+ * @param name The parameter to change.
+ * @param value The new value, or null to remove it.
+ * @returns The new query.
+ */
+function withParam(params: URLSearchParams, name: string, value: string | null): URLSearchParams {
+	const next = new URLSearchParams(params);
+	if (value === null) {
+		next.delete(name);
+	} else {
+		next.set(name, value);
+	}
+	return next;
+}
+
+/**
  * Full-screen viewer for a doll's full art.
  *
  * A route rather than an overlay, so the browser Back button closes it and the view can be linked to.
@@ -104,12 +122,12 @@ export default function TDollArt() {
 	// Bumped by the retry button to load the doll again.
 	const [loadAttempt, setLoadAttempt] = useState(0);
 	// The doll page links here with the form and damaged state it was showing, so the viewer opens on the same art.
-	// A form without full art falls back to the first one below.
-	const [searchParams] = useSearchParams();
-	const [damaged, setDamaged] = useState(() => searchParams.get("damaged") === "1");
-	const [formKey, setFormKey] = useState(() => searchParams.get("form") ?? "normal");
+	// The pickers write back to the address, so a reload keeps the art last picked. A form without full art falls back to the first one below.
+	const [searchParams, setSearchParams] = useSearchParams();
+	const damaged = searchParams.get("damaged") === "1";
+	const formKey = searchParams.get("form") ?? "normal";
 	// The Mod wearing a skin has no full art of its own, so the doll page links to the skin with `mod=1`. Kept so closing returns to the Mod.
-	const [modSkin] = useState(() => searchParams.get("mod") === "1");
+	const modSkin = searchParams.get("mod") === "1";
 
 	// The art element fills the stage, so its box is the stage's size and its natural size gives the drawn picture's shape.
 	const artRef = useRef<HTMLImageElement | null>(null);
@@ -177,16 +195,22 @@ export default function TDollArt() {
 	useDocumentTitle(doll?.normal.name);
 
 	// Stable handlers, in step with the rest of the site.
-	const handleFormChange = useCallback((_event: unknown, value: string | null) => {
-		if (value) {
-			setFormKey(String(value));
-		}
-	}, []);
-	const handleDamagedChange = useCallback((_event: unknown, value: boolean | null) => {
-		if (value !== null) {
-			setDamaged(Boolean(value));
-		}
-	}, []);
+	const handleFormChange = useCallback(
+		(_event: unknown, value: string | null) => {
+			if (value) {
+				setSearchParams((previous) => withParam(previous, "form", String(value)), { replace: true });
+			}
+		},
+		[setSearchParams]
+	);
+	const handleDamagedChange = useCallback(
+		(_event: unknown, value: boolean | null) => {
+			if (value !== null) {
+				setSearchParams((previous) => withParam(previous, "damaged", value ? "1" : null), { replace: true });
+			}
+		},
+		[setSearchParams]
+	);
 	const handleRetryLoad = useCallback(() => setLoadAttempt((current) => current + 1), []);
 
 	if (doll === null) {
