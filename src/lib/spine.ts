@@ -601,6 +601,7 @@ export async function createSpineRuntime(host: HTMLElement): Promise<StageRuntim
 			claimPixiGlobal(spinePixi);
 			if (spine) {
 				app.stage.removeChild(spine);
+				// Safe to destroy textures: pixi-spine gives every sprite and mesh its own Texture, and the pages under them belong to this load alone.
 				spine.destroy({ children: true, texture: true, baseTexture: false });
 			}
 			releasePages(pages);
