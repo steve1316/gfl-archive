@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
 import { skinFormKey, skinKeyOf } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
+import { useSkinLive2dForms } from "../../lib/useLive2dMotions";
 import NotFound404 from "../../not_found_404";
 import type { RawSkins, TDoll } from "../../types/tdoll";
 
@@ -64,6 +66,27 @@ function resolveFormKey(param: string, doll: TDoll): string {
 }
 
 /**
+ * Route of the Live2D viewer on the same form and skin as the art, when that combination has a model.
+ *
+ * @param dollId The doll's base id.
+ * @param key The art's form key, such as `normal`, `skin-805` or `mod`.
+ * @param modSkin True when the art is a skin worn by the Mod, which the doll page marks with `mod=1`.
+ * @param damaged True when the damaged art is showing, which opens the damaged model.
+ * @param forms The doll's published Live2D combinations, or nullish before they load or when it has none.
+ * @returns The route, or null when that form and skin have no model.
+ */
+function live2dRoute(dollId: number, key: string, modSkin: boolean, damaged: boolean, forms: Record<string, Record<string, string[]>> | null | undefined): string | null {
+	const skinKey = skinKeyOf(key);
+	const form = key === "mod" || (modSkin && skinKey !== null) ? "mod" : "base";
+	const skin = skinKey ?? "base";
+	if (!forms?.[form]?.[skin]) {
+		return null;
+	}
+	const query = new URLSearchParams({ form, skin, variant: damaged ? "damaged" : "normal" });
+	return `/tdoll/${dollId}/live2d?${query.toString()}`;
+}
+
+/**
  * Full-screen viewer for a doll's full art.
  *
  * A route rather than an overlay, so the browser Back button closes it and the view can be linked to.
@@ -75,7 +98,7 @@ function resolveFormKey(param: string, doll: TDoll): string {
 export default function TDollArt() {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
-	const location = useLocation();
+	const fromLink = useOpenedFromLink();
 	// Undefined while loading and null when no doll has this id.
 	const [doll, setDoll] = useState<TDoll | null | undefined>(undefined);
 	// True when the doll's shard failed to load, which shows a retry notice with only the close button.
@@ -130,11 +153,15 @@ export default function TDollArt() {
 	// Zoom and form controls only make sense once there is art to act on.
 	const showControls = !noArt && !loadFailed;
 
+	// The Live2D tab opens on the same form and skin, so it only shows when that combination has a model.
+	const live2dForms = useSkinLive2dForms(doll ? doll.normal.id : undefined);
+	const live2dTo = doll && current ? live2dRoute(doll.normal.id, current.key, modSkin, damaged, live2dForms) : null;
+
 	// Opened from the doll page, going back returns to it exactly as it was left, since that page keeps its skin, Mod and
 	// damaged choice in its address. Opened from a pasted link there is nothing to go back to, so the doll page opens on
 	// the art being viewed instead.
 	const close = useCallback(() => {
-		if (location.key !== "default") {
+		if (!fromLink) {
 			void navigate(-1);
 			return;
 		}
@@ -152,7 +179,7 @@ export default function TDollArt() {
 		}
 		const query = back.toString();
 		void navigate(`/tdoll/${id ?? ""}${query ? `?${query}` : ""}`, { replace: true });
-	}, [location.key, navigate, id, current?.key, modSkin, damaged]);
+	}, [fromLink, navigate, id, current?.key, modSkin, damaged]);
 
 	useCloseOnEscape(close);
 
@@ -188,6 +215,7 @@ export default function TDollArt() {
 				<Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
 					{doll?.normal.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
+				{!showControls ? null : <ViewerSwitch mode="art" otherTo={live2dTo} fromLink={fromLink} />}
 				{!showControls ? null : <ArtZoomControls zoom={zoom} />}
 			</Box>
 

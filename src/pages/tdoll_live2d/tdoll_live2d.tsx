@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
@@ -9,7 +9,8 @@ import type { SxProps, Theme } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useCloseOnEscape, useZoomPan } from "archive-kit";
-import { skinLive2dModelUrl } from "../../lib/assets";
+import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
+import { skinFormKey, skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import { motionTabs, resolveSkinLive2dVariant, useSkinLive2dForms, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
@@ -121,6 +122,29 @@ function skinLabel(skinKey: string, doll: TDoll | undefined): string {
 }
 
 /**
+ * Route of the art viewer on the same form and skin as the model, when that art is hosted.
+ *
+ * @param doll The doll being viewed.
+ * @param selection The model on stage.
+ * @returns The route, or null when that form and skin have no full art.
+ */
+function artRoute(doll: TDoll, selection: Live2dSelection): string | null {
+	const key = selection.skinKey !== "base" ? skinFormKey(selection.skinKey) : selection.form === "mod" ? "mod" : "normal";
+	if (!doll.forms[key]?.images.full) {
+		return null;
+	}
+	const query = new URLSearchParams({ form: key });
+	// A skin worn by the Mod shows the skin's own art, marked the way the doll page links it so closing returns to the Mod.
+	if (selection.form === "mod" && selection.skinKey !== "base") {
+		query.set("mod", "1");
+	}
+	if (selection.variant === "damaged") {
+		query.set("damaged", "1");
+	}
+	return `/tdoll/${doll.normal.id}/art?${query.toString()}`;
+}
+
+/**
  * Full-screen Live2D viewer for a T-Doll skin's model, with zoom, pan, motion cycling and a form/skin/variant picker.
  *
  * A route rather than an overlay, like the fairy Live2D viewer, so Back closes it and the combination on screen can be linked to.
@@ -130,11 +154,8 @@ function skinLabel(skinKey: string, doll: TDoll | undefined): string {
 export default function TDollLive2d() {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
-	const location = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
-
-	// Captured at open, since the picker's replace gives the location a new key and would hide a pasted link's `default` key.
-	const openedKey = useRef(location.key);
+	const fromLink = useOpenedFromLink();
 
 	// Undefined while loading and null when no doll has this id, matching tdoll_art.tsx's own load state.
 	const [doll, setDoll] = useState<TDoll | null | undefined>(undefined);
@@ -186,7 +207,7 @@ export default function TDollLive2d() {
 	// different concept from the doll page's own damaged=1, which flips the card and full art image, not the Live2D model, so it is
 	// deliberately never written here even when the viewer is showing the damaged model.
 	const close = useCallback(() => {
-		if (openedKey.current !== "default") {
+		if (!fromLink) {
 			void navigate(-1);
 			return;
 		}
@@ -199,7 +220,7 @@ export default function TDollLive2d() {
 		}
 		const query = back.toString();
 		void navigate(`/tdoll/${id ?? ""}${query ? `?${query}` : ""}`, { replace: true });
-	}, [navigate, id, selection]);
+	}, [fromLink, navigate, id, selection]);
 
 	useCloseOnEscape(close);
 
@@ -273,6 +294,7 @@ export default function TDollLive2d() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{doll?.normal.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
+				{showControls && doll && selection ? <ViewerSwitch mode="live2d" otherTo={artRoute(doll, selection)} fromLink={fromLink} /> : null}
 				{showControls ? <ArtZoomControls zoom={zoom} /> : null}
 			</Box>
 
