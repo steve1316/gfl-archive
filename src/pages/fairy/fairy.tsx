@@ -9,7 +9,7 @@ import { Box, Button, CardMedia, Chip, Container, Fab, Grid, Paper, ToggleButton
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { ArtPlaceholder, containArtSx, FAB_EXPAND_SX, LoadError, ScrollToTop } from "archive-kit";
+import { ArtPlaceholder, containArtSx, FAB_EXPAND_SX, LoadError, ScrollToTop, useDocumentTitle } from "archive-kit";
 import Live2dStage from "../../components/Live2dStage";
 import NotFound404 from "../../not_found_404";
 import FairySkillPanel from "./FairySkillPanel";
@@ -238,9 +238,9 @@ export default function FairyPage() {
 
 	const fairy = data?.items.find((entry) => String(entry.id) === rawId);
 
+	useDocumentTitle(fairy?.name);
 	useEffect(() => {
 		if (fairy) {
-			document.title = fairy.name;
 			document.querySelector('meta[name="description"]')?.setAttribute("content", `${fairy.name}, a ${fairy.typeName} fairy`);
 		}
 	}, [fairy]);

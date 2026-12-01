@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useParams } from "react-router-dom";
 
 // MaterialUI imports
@@ -8,7 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { hocFullArtUrl } from "../../lib/assets";
 import { hasHocArt } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
@@ -49,11 +49,7 @@ export default function HocArt() {
 	const hoc = data?.items.find((entry) => String(entry.id) === id);
 	const hosted = hoc !== undefined && hasHocArt(hoc.id, "full");
 
-	useEffect(() => {
-		if (hoc) {
-			document.title = hoc.name;
-		}
-	}, [hoc]);
+	useDocumentTitle(hoc?.name);
 
 	if (data !== null && hoc === undefined) {
 		return <NotFound404 message={`There is no HOC with the id ${id ?? ""}.`} />;

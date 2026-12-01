@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useParams } from "react-router-dom";
 
 // MaterialUI imports
@@ -8,7 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { hocLive2dModelUrl } from "../../lib/assets";
 import { hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
@@ -58,11 +58,7 @@ export default function HocLive2d() {
 
 	const live2dStage = useLive2dStage(canvasRef, modelUrl, tabs, zoom.containerRef);
 
-	useEffect(() => {
-		if (hoc) {
-			document.title = hoc.name;
-		}
-	}, [hoc]);
+	useDocumentTitle(hoc?.name);
 
 	const handleTileToggle = useCallback((value?: string | number) => live2dStage.playMotion(String(value)), [live2dStage.playMotion]);
 

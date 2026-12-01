@@ -4,7 +4,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { Box, CircularProgress, Container, Slide, useMediaQuery, useTheme } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import { LoadError, ScrollToTop } from "archive-kit";
+import { LoadError, ScrollToTop, useDocumentTitle } from "archive-kit";
 import { loadStoryChapter, loadStoryIndex } from "../../lib/data";
 import type { StoryChapter, StoryChapterSummary, StoryIndex } from "../../types/story";
 import ChapterList from "./ChapterList";
@@ -67,9 +67,7 @@ export default function StoryIndexPage() {
 	}, [groups, param, phone]);
 	const selected = open?.summary.id ?? null;
 
-	useEffect(() => {
-		document.title = "Story";
-	}, []);
+	useDocumentTitle("Story");
 
 	useEffect(() => {
 		let active = true;

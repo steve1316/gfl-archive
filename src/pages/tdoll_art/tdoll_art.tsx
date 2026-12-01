@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinKeyOf } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
@@ -174,11 +174,7 @@ export default function TDollArt() {
 	}, [id, current?.key, modSkin, damaged]);
 	const close = useViewerClose(home, Boolean(doll));
 
-	useEffect(() => {
-		if (doll) {
-			document.title = doll.normal.name;
-		}
-	}, [doll]);
+	useDocumentTitle(doll?.normal.name);
 
 	// Stable handlers, in step with the rest of the site.
 	const handleFormChange = useCallback((_event: unknown, value: string | null) => {

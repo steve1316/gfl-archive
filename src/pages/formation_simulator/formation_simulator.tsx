@@ -4,7 +4,7 @@ import type { PointerEvent } from "react";
 import { Box, Button, Card, CircularProgress, Container, Fab, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
-import { FilterChip, LoadError, ScrollToTop, useZoomPan } from "archive-kit";
+import { FilterChip, LoadError, ScrollToTop, useDocumentTitle, useZoomPan } from "archive-kit";
 import { loadFormationData } from "../../lib/data";
 import { effectiveEchelon, placedForms, placedSources } from "../../lib/formation/pipeline";
 import type { FairyBuff } from "../../lib/formation/pipeline";
@@ -100,9 +100,7 @@ export default function FormationSimulator() {
 	// Phones pinch to zoom the stage so the tile labels are readable. A pan ends in a tile press, which the handlers below ignore.
 	const zoom = useZoomPan<HTMLDivElement>({ minScale: 1, maxScale: 3, doubleClickZoom: false, panBounds });
 
-	useEffect(() => {
-		document.title = "Formation Simulator";
-	}, []);
+	useDocumentTitle("Formation Simulator");
 
 	useEffect(() => {
 		let active = true;

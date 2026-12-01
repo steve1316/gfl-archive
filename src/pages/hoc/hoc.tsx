@@ -9,7 +9,7 @@ import type { SxProps, Theme } from "@mui/material";
 import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 // Component imports
-import { ANIMATIONS_COLUMN_WIDTH, ArtPlaceholder, FAB_EXPAND_SX, HOC_CARD_ASPECT, LoadError, ScrollToTop } from "archive-kit";
+import { ANIMATIONS_COLUMN_WIDTH, ArtPlaceholder, FAB_EXPAND_SX, HOC_CARD_ASPECT, LoadError, ScrollToTop, useDocumentTitle } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import HocAnimationsPanel from "./HocAnimationsPanel";
 import HocSkillsPanel from "./HocSkillsPanel";
@@ -64,9 +64,9 @@ export default function HOCPage() {
 	// Kept while the index loads, so the banner does not draw full width and then shrink.
 	const showAnimations = spineEntry !== null;
 
+	useDocumentTitle(hoc?.name);
 	useEffect(() => {
 		if (hoc) {
-			document.title = hoc.name;
 			document.querySelector('meta[name="description"]')?.setAttribute("content", `${hoc.name}, a ${hoc.className} Heavy Ordnance Corps unit`);
 		}
 	}, [hoc]);

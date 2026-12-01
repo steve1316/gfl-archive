@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
@@ -8,7 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, StarRankPicker, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, StarRankPicker, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { fairyLive2dModelUrl } from "../../lib/assets";
 import { FAIRY_MAX_STARS, fairyForm } from "../../lib/fairyStats";
@@ -89,11 +89,7 @@ export default function FairyLive2d() {
 	// The fairy page shows every form at once, so close has no form to carry over.
 	const close = useViewerClose(`/fairy/${id ?? ""}`);
 
-	useEffect(() => {
-		if (fairy) {
-			document.title = fairy.name;
-		}
-	}, [fairy]);
+	useDocumentTitle(fairy?.name);
 
 	// Replaces rather than pushes, so Back still closes the viewer in one step, matching `fairy_art.tsx`'s form picker.
 	const handleStars = useCallback((next: number) => setSearchParams({ stars: String(next) }, { replace: true }), [setSearchParams]);

@@ -6,7 +6,7 @@ import { Box, Container, Grid, Paper, Typography, alpha } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { ANIMATIONS_COLUMN_WIDTH, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { ANIMATIONS_COLUMN_WIDTH, LoadError, PageBackdrop, ScrollToTop, useDocumentTitle } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import EnemyAnimationsPanel from "./EnemyAnimationsPanel";
 import CapturedChipsPanel from "./CapturedChipsPanel";
@@ -258,9 +258,9 @@ export default function EnemyPage() {
 	// Every tier of the same enemy, so the page can offer them as pills instead of making each one its own address.
 	const family = data === null || enemy === undefined ? [] : data.items.filter((entry) => entry.familyId === enemy.familyId);
 
+	useDocumentTitle(enemy?.name);
 	useEffect(() => {
 		if (enemy) {
-			document.title = enemy.name;
 			document.querySelector('meta[name="description"]')?.setAttribute("content", `${enemy.name}, a ${enemy.faction} enemy in Girls' Frontline`);
 		}
 	}, [enemy]);

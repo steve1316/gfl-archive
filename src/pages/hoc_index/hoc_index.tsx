@@ -5,7 +5,7 @@ import { Box, Container, Divider } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentTitle } from "archive-kit";
 import type { ActiveFilter, SortOption } from "archive-kit";
 import HocCard from "./HocCard";
 
@@ -196,9 +196,9 @@ export default function HOCIndex() {
 
 	const sorted = useMemo(() => sortEntries(matches, sortKey, sortDescending), [matches, sortKey, sortDescending]);
 
+	useDocumentTitle("HOC Index");
 	// Set HTML meta-data here using document API.
 	useEffect(() => {
-		document.title = "HOC Index";
 		document.querySelector('meta[name="description"]')?.setAttribute("content", "Index of Heavy Ordnance Corps units");
 	}, []);
 

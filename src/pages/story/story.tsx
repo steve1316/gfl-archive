@@ -35,6 +35,7 @@ import {
 	StorySettingsPanel,
 	StorySkipIcon,
 	useAudioGate,
+	useDocumentTitle,
 	useFullscreen,
 	useIsMobile,
 	useMediaSession,
@@ -1268,9 +1269,7 @@ export default function Story() {
 		return (boxed ? spoken.slice(0, -1) : spoken).slice(-TRANSCRIPT_LINES);
 	}, [readLines, page, ended, said]);
 
-	useEffect(() => {
-		document.title = mission ? `${mission.title} - Story` : "Story";
-	}, [mission]);
+	useDocumentTitle(mission ? `${mission.title} - Story` : "Story");
 
 	useEffect(() => {
 		if (openChapter === null || chapterMissions[openChapter] !== undefined) {

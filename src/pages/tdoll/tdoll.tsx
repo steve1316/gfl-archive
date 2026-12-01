@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // Component imports
-import { ANIMATIONS_COLUMN_WIDTH, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { ANIMATIONS_COLUMN_WIDTH, LoadError, PageBackdrop, ScrollToTop, useDocumentTitle } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import ChibiPanel from "./ChibiPanel";
 import type { ChibiMode } from "./ChibiPanel";
@@ -289,10 +289,10 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 	// useEffect and helper functions
 	///////////////////////////////////////////////////////////////////////////////////////////
 
+	useDocumentTitle(tdoll.normal.name);
 	/* eslint-disable */
 	// Set HTML meta-data here using document API.
 	useEffect(() => {
-		document.title = tdoll.normal.name;
 		document.querySelector('meta[name="description"]')?.setAttribute("content", `#${tdoll.normal.id} - ${tdoll.normal.name}`);
 	}, [tdoll]);
 

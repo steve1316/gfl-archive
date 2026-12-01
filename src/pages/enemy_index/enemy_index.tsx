@@ -6,7 +6,7 @@ import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
 import FactionIcon from "../../components/FactionIcon";
-import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentTitle } from "archive-kit";
 import type { ActiveFilter, SortOption } from "archive-kit";
 import EnemyCard from "./EnemyCard";
 
@@ -214,9 +214,9 @@ export default function EnemyIndex() {
 
 	const visible = useMemo(() => sorted.slice(0, shown), [sorted, shown]);
 
+	useDocumentTitle("Enemy Index");
 	// Set HTML meta-data here using document API.
 	useEffect(() => {
-		document.title = "Enemy Index";
 		document.querySelector('meta[name="description"]')?.setAttribute("content", "Index of every enemy in Girls' Frontline");
 	}, []);
 

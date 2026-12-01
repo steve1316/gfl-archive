@@ -5,7 +5,7 @@ import { Box, Container, Divider } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentTitle } from "archive-kit";
 import type { ActiveFilter, SortOption } from "archive-kit";
 import FairyCard from "./FairyCard";
 
@@ -202,9 +202,9 @@ export default function FairyIndex() {
 
 	const sorted = useMemo(() => sortEntries(matches, sortKey, sortDescending), [matches, sortKey, sortDescending]);
 
+	useDocumentTitle("Fairy Index");
 	// Set HTML meta-data here using document API.
 	useEffect(() => {
-		document.title = "Fairy Index";
 		document.querySelector('meta[name="description"]')?.setAttribute("content", "Index of Fairies");
 	}, []);
 

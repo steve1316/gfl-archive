@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
@@ -8,7 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { fairyFormUrl } from "../../lib/assets";
 import { fairyFormLabel } from "../../lib/fairyStats";
@@ -75,11 +75,7 @@ export default function FairyArt() {
 	// The fairy page shows every form at once, so close has no form to carry over.
 	const close = useViewerClose(`/fairy/${id ?? ""}`);
 
-	useEffect(() => {
-		if (fairy) {
-			document.title = fairy.name;
-		}
-	}, [fairy]);
+	useDocumentTitle(fairy?.name);
 
 	// Stable handlers, in step with the rest of the site.
 	// Replaces rather than pushes, so Back still closes the viewer in one step.

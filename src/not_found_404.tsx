@@ -1,7 +1,7 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import { Box, Button, Typography } from "@mui/material";
+import { useDocumentTitle } from "archive-kit";
 
 /** Props for NotFound404. */
 interface NotFound404Props {
@@ -16,9 +16,7 @@ interface NotFound404Props {
  * @returns The 404 message with links back into the site.
  */
 export default function NotFound404({ message = "There is no page at this address." }: NotFound404Props) {
-	useEffect(() => {
-		document.title = "404 Not Found";
-	}, []);
+	useDocumentTitle("404 Not Found");
 
 	return (
 		<Box component="main" sx={{ py: 8, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, textAlign: "center" }}>

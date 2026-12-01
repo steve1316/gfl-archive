@@ -8,7 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, QuoteLine, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, QuoteLine, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
@@ -216,11 +216,7 @@ export default function TDollLive2d() {
 	}, [id, selection]);
 	const close = useViewerClose(home, selection !== undefined);
 
-	useEffect(() => {
-		if (doll) {
-			document.title = doll.normal.name;
-		}
-	}, [doll]);
+	useDocumentTitle(doll?.normal.name);
 
 	const handleRetryLoad = useCallback(() => setLoadAttempt((current) => current + 1), []);
 

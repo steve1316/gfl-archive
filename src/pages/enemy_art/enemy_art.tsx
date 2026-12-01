@@ -6,7 +6,7 @@ import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@m
 import CloseIcon from "@mui/icons-material/Close";
 
 // Component imports
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 
 import { enemyFullArtUrl } from "../../lib/assets";
@@ -84,11 +84,7 @@ export default function EnemyArt() {
 	// the page of the tier they were actually looking at.
 	const close = useViewerClose(`/enemy/${current?.id ?? rawId ?? ""}`, current !== undefined);
 
-	useEffect(() => {
-		if (opened) {
-			document.title = opened.name;
-		}
-	}, [opened]);
+	useDocumentTitle(opened?.name);
 
 	const handleImageError = useCallback(() => setImageFailed(true), []);
 	const handleVariantChange = useCallback((_event: unknown, value: number | null) => {
