@@ -7,7 +7,7 @@ import type { SxProps, Theme } from "@mui/material";
 import { storyBackgroundUrl } from "../../lib/assets";
 import type { StoryChapterSummary } from "../../types/story";
 import type { ChapterGroup } from "./groups";
-import { pane } from "./styles";
+import { COVER_CENTRE, pane } from "./styles";
 
 /** How far past the visible list a row's art starts loading, so it is usually in place before the row scrolls in. */
 const ART_MARGIN = "200px 0px";
@@ -59,7 +59,6 @@ const ChapterLink = styled(RouterLink)(({ theme }) => {
 			right: 0,
 			left: "50%",
 			backgroundSize: "100% auto",
-			backgroundPosition: "50% 50%",
 			backgroundRepeat: "no-repeat",
 			opacity: 0.55,
 			transition: "opacity .2s"
@@ -95,7 +94,7 @@ interface ChapterRowProps {
 const ChapterRow = memo(function ChapterRow({ chapter, showArt, current, onIntent }: ChapterRowProps) {
 	return (
 		<ChapterLink to={`/story/${chapter.id}`} data-chapter={chapter.id} aria-current={current ? "page" : undefined} onMouseEnter={() => onIntent(chapter.id)} onFocus={() => onIntent(chapter.id)}>
-			<span className="art" style={showArt ? { backgroundImage: `url("${storyBackgroundUrl(chapter.cover)}")` } : undefined} />
+			<span className="art" style={showArt ? { backgroundImage: `url("${storyBackgroundUrl(chapter.cover)}")`, backgroundPosition: chapter.coverFocus ?? COVER_CENTRE } : undefined} />
 			<span className="label">{chapter.label}</span>
 			<span className="name">{chapter.name}</span>
 			<span className="count">{chapter.missions}</span>
