@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 // Component imports
-import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentTitle } from "archive-kit";
+import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentMeta } from "archive-kit";
 import type { SortOption } from "archive-kit";
 import DollCard from "../../components/DollCard";
 import DollFilterRows from "./DollFilterRows";
@@ -264,11 +264,7 @@ export default function TDoll_Index() {
 		};
 	}, [loadAttempt]);
 
-	useDocumentTitle("T-Doll Index");
-	// Set HTML meta-data here using document API.
-	useEffect(() => {
-		document.querySelector('meta[name="description"]')?.setAttribute("content", "Index of filterable T-Dolls");
-	}, []);
+	useDocumentMeta({ title: "T-Doll Index", description: "Index of filterable T-Dolls" });
 
 	// Checks for filters in sessionStorage. Runs once for now.
 	useEffect(() => {

@@ -5,7 +5,7 @@ import { Box, Button, Container, Divider, Slider, Typography } from "@mui/materi
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentTitle } from "archive-kit";
+import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop, useDocumentMeta } from "archive-kit";
 import type { ActiveFilter, RarityFilterEntry, SortOption } from "archive-kit";
 import EquipmentFilterRows from "./EquipmentFilterRows";
 import EquipmentCard from "./EquipmentCard";
@@ -312,11 +312,7 @@ export default function EquipmentIndex() {
 		};
 	}, [loadAttempt]);
 
-	useDocumentTitle("Equipment Index");
-	// Set HTML meta-data here using document API.
-	useEffect(() => {
-		document.querySelector('meta[name="description"]')?.setAttribute("content", "Index of sortable equipment");
-	}, []);
+	useDocumentMeta({ title: "Equipment Index", description: "Index of sortable equipment" });
 
 	// A narrower filter or a new order starts again from the first page. The level only changes what tiles show, so it keeps the page.
 	useEffect(() => {

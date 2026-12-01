@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 
 // Component imports
-import { ScrollToTop, useDocumentTitle } from "archive-kit";
+import { ScrollToTop, useDocumentMeta } from "archive-kit";
 import DollCarousel from "../../components/DollCarousel";
 
 // MaterialUI imports
@@ -96,11 +96,7 @@ export default function Home() {
 	// Stable, so the memoised carousel does not re-render whenever the home page does.
 	const reshuffle = useCallback(() => setCarouselIds(randomDollIds(CAROUSEL_SIZE)), []);
 
-	useDocumentTitle("Griffin Archive");
-	// Set HTML meta-data here using document API.
-	useEffect(() => {
-		document.querySelector('meta[name="description"]')?.setAttribute("content", "Database for Girls' Frontline featuring T-Dolls, equipment, Fairies, HOCs and enemies");
-	}, []);
+	useDocumentMeta({ title: "Griffin Archive", description: "Database for Girls' Frontline featuring T-Dolls, equipment, Fairies, HOCs and enemies" });
 
 	return (
 		<Box component="main" sx={styles.root}>
