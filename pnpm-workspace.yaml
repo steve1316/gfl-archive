@@ -2,6 +2,6 @@
 # The key carries the resolved commit, so it has to be updated in the same commit that moves the pinned tag. Without it the install stops at
 # ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED, and the error prints the exact line to paste.
 allowBuilds:
-  archive-kit@https://codeload.github.com/steve1316/archive-kit/tar.gz/b14272ce8da60a6cd215e451a9722b790ff9cfec: true
+  archive-kit@https://codeload.github.com/steve1316/archive-kit/tar.gz/4bed80d22d11d642140edeffed903c2e0cf27853: true
 minimumReleaseAgeExclude:
   - vite@8.3.0
