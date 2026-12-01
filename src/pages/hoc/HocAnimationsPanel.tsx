@@ -9,34 +9,38 @@ import { hasHocLive2d } from "../../lib/processData";
 import { useHocLive2dMotions } from "../../lib/useLive2dMotions";
 import type { HocSpineEntry } from "../../types/spine";
 
-/** The card's height from md up, which keeps the stage about as tall as the doll page's (340px) with nothing beside it to stretch it. */
+/** The card's height from md up. It sits at the top of the column beside the hero rather than stretching to it, so it holds its own height. */
 const CARD_SX = { minHeight: { md: 490 } };
 
 /** Props for HocAnimationsPanel. */
 interface HocAnimationsPanelProps {
 	/** The HOC's id, used to build the Spine and Live2D asset URLs. */
 	hocId: number;
-	/** The HOC's published rigs: the combat rig and its crew. */
-	entry: HocSpineEntry;
+	/** The HOC's published rigs: the combat rig and its crew. Undefined while the rig index loads, which draws the empty card at full height. */
+	entry: HocSpineEntry | undefined;
 }
 
 /**
  * A HOC's Animations card: a row of the battle rig, each crew rig and, when the manifest lists one, the HOC's Live2D model, then archive-kit's
- * animation stage. A tap steps to the next animation or motion, as on the T-Doll page. The stage mounts once scrolled near.
+ * animation stage. A tap steps to the next animation or motion, as on the T-Doll page. The stage mounts once scrolled near. While the rigs
+ * load it is the same card with an empty stage, so the page holds the column and the card is not remounted when they arrive.
  *
  * @param props Component props.
  * @returns The card.
  */
 export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelProps) {
-	const rigs = useMemo(() => [entry.combat, ...entry.crew], [entry]);
+	const rigs = useMemo(() => (entry ? [entry.combat, ...entry.crew] : []), [entry]);
 	// The selected rig's index, or `live2d` for the HOC's Live2D model.
 	const [selection, setSelection] = useState<number | "live2d">(0);
 	const live2dActive = selection === "live2d";
-
-	const rig = (typeof selection === "number" ? rigs[selection] : undefined) ?? entry.combat;
 	const hasLive2d = hasHocLive2d(hocId);
 	// Gated on Live2D being selected, as on the doll page, since the motions are their own network request.
 	const motions = useHocLive2dMotions(hasLive2d && live2dActive ? hocId : undefined);
+
+	if (entry === undefined) {
+		return <AnimationsCard sx={CARD_SX} />;
+	}
+	const rig = (typeof selection === "number" ? rigs[selection] : undefined) ?? entry.combat;
 
 	const rigRow: AnimationsCardRow<number | "live2d"> = {
 		ariaLabel: "Rig",
@@ -58,6 +62,5 @@ export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelP
 		/>
 	);
 
-	// The card spans a whole row with nothing beside it to give it a height, so it holds one that keeps the stage about 340px tall.
 	return <AnimationsCard lazy rows={[rigRow]} stage={stage} sx={CARD_SX} />;
 }

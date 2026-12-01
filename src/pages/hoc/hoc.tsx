@@ -41,8 +41,9 @@ const styles = {
 export default function HOCPage() {
 	const { id: rawId } = useParams<{ id: string }>();
 	const { data, loadFailed, retry } = useHocs();
-	// Tagged with the HOC it belongs to, so moving to another HOC never renders the previous one's rigs against the new id.
-	const [spineRigs, setSpineRigs] = useState<{ hocId: number; entry: HocSpineEntry } | undefined>();
+	// Tagged with the HOC it belongs to, so moving to another HOC never renders the previous one's rigs against the new id. The entry is null
+	// when the HOC has no rigs or the index could not load.
+	const [spineRigs, setSpineRigs] = useState<{ hocId: number; entry: HocSpineEntry | null } | undefined>();
 
 	const hoc = data?.items.find((entry) => String(entry.id) === rawId);
 	const hasFullArt = hoc !== undefined && hasHocArt(hoc.id, "full");
@@ -55,6 +56,8 @@ export default function HOCPage() {
 		);
 	const hocId = hoc?.id;
 	const spineEntry = spineRigs !== undefined && spineRigs.hocId === hocId ? spineRigs.entry : undefined;
+	// Kept while the index loads, so the banner does not draw full width and then shrink.
+	const showAnimations = spineEntry !== null;
 
 	useEffect(() => {
 		if (hoc) {
@@ -70,12 +73,8 @@ export default function HOCPage() {
 		}
 		let active = true;
 		loadHocSpineRigs(hocId)
-			.then((entry) => {
-				if (active && entry) {
-					setSpineRigs({ hocId, entry });
-				}
-			})
-			.catch(() => {});
+			.catch(() => undefined)
+			.then((entry) => active && setSpineRigs({ hocId, entry: entry ?? null }));
 		return () => {
 			active = false;
 		};
@@ -101,7 +100,7 @@ export default function HOCPage() {
 			<Container sx={styles.page} maxWidth={false}>
 				<Grid container spacing={2}>
 					{/* Art, name, class and the crew description, with the Animations card beside it from md up */}
-					<Grid size={spineEntry ? { xs: 12, md: "grow" } : 12} sx={spineEntry ? styles.heroBesideAnimations : undefined}>
+					<Grid size={showAnimations ? { xs: 12, md: "grow" } : 12} sx={showAnimations ? styles.heroBesideAnimations : undefined}>
 						<Paper sx={styles.section} variant="outlined">
 							{hasFullArt ? <CardMedia component="img" image={hocFullArtUrl(hoc.id)} alt={`${hoc.name} artwork`} sx={styles.fullArt} /> : null}
 							<Box sx={styles.hero}>
@@ -124,7 +123,7 @@ export default function HOCPage() {
 						</Paper>
 					</Grid>
 
-					{spineEntry ? (
+					{showAnimations ? (
 						<Grid size={{ xs: 12, md: "auto" }} sx={styles.animationsColumn}>
 							<HocAnimationsPanel key={hoc.id} hocId={hoc.id} entry={spineEntry} />
 						</Grid>
