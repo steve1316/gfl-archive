@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, Typography } from "@mui/material";
@@ -9,9 +9,10 @@ import type { SxProps, Theme } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, StarRankPicker, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
 import { fairyLive2dModelUrl } from "../../lib/assets";
 import { FAIRY_MAX_STARS, fairyForm } from "../../lib/fairyStats";
-import { hasFairyLive2d } from "../../lib/processData";
+import { hasFairyForm, hasFairyLive2d } from "../../lib/processData";
 import { useFairies } from "../../lib/useFairies";
 import { motionTabs, useFairyLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
@@ -66,12 +67,9 @@ function parseStars(params: URLSearchParams): number {
 export default function FairyLive2d() {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
-	const location = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data, loadFailed, retry } = useFairies();
-
-	// Captured at open, since the star picker's replace gives the location a new key and would hide a pasted link's `default` key.
-	const openedKey = useRef(location.key);
+	const fromLink = useOpenedFromLink();
 
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -82,6 +80,8 @@ export default function FairyLive2d() {
 	const form = data !== null ? fairyForm(data.constants, stars) : 1;
 	const hosted = fairy !== undefined && hasFairyLive2d(fairy.id, form);
 	const modelUrl = fairy !== undefined && hosted ? fairyLive2dModelUrl(fairy.id, form) : undefined;
+	// The art form covering the picked star rank.
+	const artTo = fairy !== undefined && hasFairyForm(fairy.id, form) ? `/fairy/${fairy.id}/art?form=${form}` : null;
 
 	const motions = useFairyLive2dMotions(fairy !== undefined && hosted ? fairy.id : undefined);
 	const tabs = useMemo(() => motionTabs(motions ?? []), [motions]);
@@ -90,12 +90,12 @@ export default function FairyLive2d() {
 
 	// Opened from the fairy page, going back returns to it. Opened from a pasted link there is nothing to go back to, so the fairy page opens instead.
 	const close = useCallback(() => {
-		if (openedKey.current !== "default") {
+		if (!fromLink) {
 			void navigate(-1);
 			return;
 		}
 		void navigate(`/fairy/${id ?? ""}`, { replace: true });
-	}, [navigate, id]);
+	}, [fromLink, navigate, id]);
 
 	useCloseOnEscape(close);
 
@@ -131,7 +131,12 @@ export default function FairyLive2d() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{fairy?.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
-				{hosted && !loadFailed ? <ArtZoomControls zoom={zoom} /> : null}
+				{hosted && !loadFailed ? (
+					<>
+						<ViewerSwitch mode="live2d" otherTo={artTo} fromLink={fromLink} />
+						<ArtZoomControls zoom={zoom} />
+					</>
+				) : null}
 			</Box>
 
 			{loadFailed ? (

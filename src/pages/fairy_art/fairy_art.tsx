@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
@@ -9,9 +9,10 @@ import type { SxProps, Theme } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
 import { fairyFormUrl } from "../../lib/assets";
 import { fairyFormLabel } from "../../lib/fairyStats";
-import { hasFairyForm } from "../../lib/processData";
+import { hasFairyForm, hasFairyLive2d } from "../../lib/processData";
 import { useFairies } from "../../lib/useFairies";
 import NotFound404 from "../../not_found_404";
 
@@ -56,12 +57,9 @@ function parseForm(param: string | null): number {
 export default function FairyArt() {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
-	const location = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data, loadFailed, retry } = useFairies();
-
-	// Captured at open, since the form picker's replace gives the location a new key and would hide a pasted link's `default` key.
-	const openedKey = useRef(location.key);
+	const fromLink = useOpenedFromLink();
 
 	// The art element fills the stage, so its box is the stage's size and its natural size gives the drawn picture's shape.
 	const artRef = useRef<HTMLImageElement | null>(null);
@@ -73,15 +71,17 @@ export default function FairyArt() {
 	const fairy = data?.items.find((entry) => String(entry.id) === id);
 	const form = parseForm(searchParams.get("form"));
 	const hosted = fairy !== undefined && hasFairyForm(fairy.id, form);
+	// The Live2D viewer reads `form` as that form's lowest star rank, so the model on the other side is the same form.
+	const live2dTo = fairy !== undefined && hasFairyLive2d(fairy.id, form) ? `/fairy/${fairy.id}/live2d?form=${form}` : null;
 
 	// Opened from the fairy page, going back returns to it. Opened from a pasted link there is nothing to go back to, so the fairy page opens instead.
 	const close = useCallback(() => {
-		if (openedKey.current !== "default") {
+		if (!fromLink) {
 			void navigate(-1);
 			return;
 		}
 		void navigate(`/fairy/${id ?? ""}`, { replace: true });
-	}, [navigate, id]);
+	}, [fromLink, navigate, id]);
 
 	useCloseOnEscape(close);
 
@@ -115,7 +115,12 @@ export default function FairyArt() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{fairy?.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
-				{hosted && !loadFailed ? <ArtZoomControls zoom={zoom} /> : null}
+				{hosted && !loadFailed ? (
+					<>
+						<ViewerSwitch mode="art" otherTo={live2dTo} fromLink={fromLink} />
+						<ArtZoomControls zoom={zoom} />
+					</>
+				) : null}
 			</Box>
 
 			{loadFailed ? (
