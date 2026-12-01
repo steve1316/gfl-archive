@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 // Component imports
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 
 import { enemyFullArtUrl } from "../../lib/assets";
@@ -40,8 +40,6 @@ const styles = {
 export default function EnemyArt() {
 	const { id: rawId } = useParams<{ id: string }>();
 	const { data, loadFailed, retry } = useEnemies();
-	const navigate = useNavigate();
-	const location = useLocation();
 	const [imageFailed, setImageFailed] = useState(false);
 	const [details, setDetails] = useState<EnemyDetailsData | null>(null);
 	// The tier on screen, which the address names when the viewer opens. Null until the family is known.
@@ -84,15 +82,7 @@ export default function EnemyArt() {
 
 	// Going back leaves the viewer the way it was opened. A reader who arrived by address, or who switched tiers in here, lands on
 	// the page of the tier they were actually looking at.
-	const close = useCallback(() => {
-		if (location.key !== "default") {
-			void navigate(-1);
-			return;
-		}
-		void navigate(`/enemy/${current?.id ?? rawId ?? ""}`, { replace: true });
-	}, [location.key, navigate, current?.id, rawId]);
-
-	useCloseOnEscape(close);
+	const close = useViewerClose(`/enemy/${current?.id ?? rawId ?? ""}`, current !== undefined);
 
 	useEffect(() => {
 		if (opened) {

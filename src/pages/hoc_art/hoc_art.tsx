@@ -8,12 +8,12 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
 import { hocFullArtUrl } from "../../lib/assets";
 import { hasHocArt } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import NotFound404 from "../../not_found_404";
-import { HocViewerSwitch, useHocViewerClose } from "../hoc/HocViewerSwitch";
+import { HocViewerSwitch } from "../hoc/HocViewerSwitch";
 
 const styles = {
 	root: { position: "fixed", inset: 0, bgcolor: "common.black", zIndex: (theme: Theme) => theme.zIndex.modal, display: "flex", flexDirection: "column" },
@@ -37,7 +37,7 @@ const styles = {
 export default function HocArt() {
 	const { id } = useParams<{ id: string }>();
 	const { data, loadFailed, retry } = useHocs();
-	const close = useHocViewerClose(id);
+	const close = useViewerClose(`/hoc/${id ?? ""}`);
 
 	// The art element fills the stage, so its box is the stage's size and its natural size gives the drawn picture's shape.
 	const artRef = useRef<HTMLImageElement | null>(null);

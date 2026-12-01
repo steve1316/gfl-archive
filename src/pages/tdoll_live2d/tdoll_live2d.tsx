@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
@@ -8,8 +8,8 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useCloseOnEscape, useZoomPan } from "archive-kit";
-import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import { motionTabs, resolveSkinLive2dVariant, useSkinLive2dForms, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
@@ -155,9 +155,7 @@ function artRoute(doll: TDoll, selection: Live2dSelection): string | null {
  */
 export default function TDollLive2d() {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const fromLink = useOpenedFromLink();
 
 	// Undefined while loading and null when no doll has this id, matching tdoll_art.tsx's own load state.
 	const [doll, setDoll] = useState<TDoll | null | undefined>(undefined);
@@ -205,16 +203,9 @@ export default function TDollLive2d() {
 		};
 	}, [id, loadAttempt]);
 
-	// Opened from the doll page, going back returns to it exactly as it was left, since that page keeps its skin, Mod and damaged
-	// choice in its address. Opened from a pasted link there is nothing to go back to, so the doll page opens on the combination
-	// being viewed instead, the way tdoll_art.tsx's own close button reconstructs its address. The Live2D "damaged" variant is a
-	// different concept from the doll page's own damaged=1, which flips the card and full art image, not the Live2D model, so it is
-	// deliberately never written here even when the viewer is showing the damaged model.
-	const close = useCallback(() => {
-		if (!fromLink) {
-			void navigate(-1);
-			return;
-		}
+	// Close lands on the doll page showing the combination being viewed. The Live2D "damaged" variant is a different concept from the doll
+	// page's own damaged=1, which flips the card and full art image rather than the Live2D model, so it is deliberately never written here.
+	const home = useMemo(() => {
 		const back = new URLSearchParams();
 		if (selection?.form === "mod") {
 			back.set("mod", "1");
@@ -223,10 +214,9 @@ export default function TDollLive2d() {
 			back.set("skin", selection.skinKey);
 		}
 		const query = back.toString();
-		void navigate(`/tdoll/${id ?? ""}${query ? `?${query}` : ""}`, { replace: true });
-	}, [fromLink, navigate, id, selection]);
-
-	useCloseOnEscape(close);
+		return `/tdoll/${id ?? ""}${query ? `?${query}` : ""}`;
+	}, [id, selection]);
+	const close = useViewerClose(home, selection !== undefined);
 
 	useEffect(() => {
 		if (doll) {
@@ -298,7 +288,7 @@ export default function TDollLive2d() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{doll?.normal.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
-				{showControls && doll && selection ? <ViewerSwitch mode="live2d" otherTo={artRoute(doll, selection)} fromLink={fromLink} /> : null}
+				{showControls && doll && selection ? <ArtLive2dSwitch mode="live2d" otherTo={artRoute(doll, selection)} /> : null}
 				{showControls ? <ArtZoomControls zoom={zoom} /> : null}
 			</Box>
 

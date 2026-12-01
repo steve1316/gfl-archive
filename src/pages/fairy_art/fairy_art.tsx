@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
@@ -8,8 +8,8 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
-import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { fairyFormUrl } from "../../lib/assets";
 import { fairyFormLabel } from "../../lib/fairyStats";
 import { hasFairyForm, hasFairyLive2d } from "../../lib/processData";
@@ -56,10 +56,8 @@ function parseForm(param: string | null): number {
  */
 export default function FairyArt() {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data, loadFailed, retry } = useFairies();
-	const fromLink = useOpenedFromLink();
 
 	// The art element fills the stage, so its box is the stage's size and its natural size gives the drawn picture's shape.
 	const artRef = useRef<HTMLImageElement | null>(null);
@@ -74,16 +72,8 @@ export default function FairyArt() {
 	// The Live2D viewer reads `form` as that form's lowest star rank, so the model on the other side is the same form.
 	const live2dTo = fairy !== undefined && hasFairyLive2d(fairy.id, form) ? `/fairy/${fairy.id}/live2d?form=${form}` : null;
 
-	// Opened from the fairy page, going back returns to it. Opened from a pasted link there is nothing to go back to, so the fairy page opens instead.
-	const close = useCallback(() => {
-		if (!fromLink) {
-			void navigate(-1);
-			return;
-		}
-		void navigate(`/fairy/${id ?? ""}`, { replace: true });
-	}, [fromLink, navigate, id]);
-
-	useCloseOnEscape(close);
+	// The fairy page shows every form at once, so close has no form to carry over.
+	const close = useViewerClose(`/fairy/${id ?? ""}`);
 
 	useEffect(() => {
 		if (fairy) {
@@ -117,7 +107,7 @@ export default function FairyArt() {
 				</Typography>
 				{hosted && !loadFailed ? (
 					<>
-						<ViewerSwitch mode="art" otherTo={live2dTo} fromLink={fromLink} />
+						<ArtLive2dSwitch mode="art" otherTo={live2dTo} />
 						<ArtZoomControls zoom={zoom} />
 					</>
 				) : null}

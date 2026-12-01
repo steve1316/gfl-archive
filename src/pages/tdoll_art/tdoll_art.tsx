@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
-import { useOpenedFromLink, ViewerSwitch } from "../../components/ViewerSwitch";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useViewerClose, useZoomPan } from "archive-kit";
+import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinKeyOf } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import { useSkinLive2dForms } from "../../lib/useLive2dMotions";
@@ -97,8 +97,6 @@ function live2dRoute(dollId: number, key: string, modSkin: boolean, damaged: boo
  */
 export default function TDollArt() {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
-	const fromLink = useOpenedFromLink();
 	// Undefined while loading and null when no doll has this id.
 	const [doll, setDoll] = useState<TDoll | null | undefined>(undefined);
 	// True when the doll's shard failed to load, which shows a retry notice with only the close button.
@@ -157,14 +155,8 @@ export default function TDollArt() {
 	const live2dForms = useSkinLive2dForms(doll ? doll.normal.id : undefined);
 	const live2dTo = doll && current ? live2dRoute(doll.normal.id, current.key, modSkin, damaged, live2dForms) : null;
 
-	// Opened from the doll page, going back returns to it exactly as it was left, since that page keeps its skin, Mod and
-	// damaged choice in its address. Opened from a pasted link there is nothing to go back to, so the doll page opens on
-	// the art being viewed instead.
-	const close = useCallback(() => {
-		if (!fromLink) {
-			void navigate(-1);
-			return;
-		}
+	// The doll page keeps its skin, Mod and damaged choice in its address, so close lands on it showing the art being viewed.
+	const home = useMemo(() => {
 		const back = new URLSearchParams();
 		const key = current?.key ?? "normal";
 		const skinKey = skinKeyOf(key);
@@ -178,10 +170,9 @@ export default function TDollArt() {
 			back.set("damaged", "1");
 		}
 		const query = back.toString();
-		void navigate(`/tdoll/${id ?? ""}${query ? `?${query}` : ""}`, { replace: true });
-	}, [fromLink, navigate, id, current?.key, modSkin, damaged]);
-
-	useCloseOnEscape(close);
+		return `/tdoll/${id ?? ""}${query ? `?${query}` : ""}`;
+	}, [id, current?.key, modSkin, damaged]);
+	const close = useViewerClose(home, Boolean(doll));
 
 	useEffect(() => {
 		if (doll) {
@@ -215,7 +206,7 @@ export default function TDollArt() {
 				<Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
 					{doll?.normal.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
-				{!showControls ? null : <ViewerSwitch mode="art" otherTo={live2dTo} fromLink={fromLink} />}
+				{!showControls ? null : <ArtLive2dSwitch mode="art" otherTo={live2dTo} />}
 				{!showControls ? null : <ArtZoomControls zoom={zoom} />}
 			</Box>
 

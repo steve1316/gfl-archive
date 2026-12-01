@@ -8,14 +8,14 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useViewerClose, useZoomPan } from "archive-kit";
 import { hocLive2dModelUrl } from "../../lib/assets";
 import { hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import { motionTabs, useHocLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
 import NotFound404 from "../../not_found_404";
-import { HocViewerSwitch, useHocViewerClose } from "../hoc/HocViewerSwitch";
+import { HocViewerSwitch } from "../hoc/HocViewerSwitch";
 
 const styles = {
 	root: { position: "fixed", inset: 0, bgcolor: "common.black", zIndex: (theme: Theme) => theme.zIndex.modal, display: "flex", flexDirection: "column" },
@@ -43,7 +43,7 @@ const styles = {
 export default function HocLive2d() {
 	const { id } = useParams<{ id: string }>();
 	const { data, loadFailed, retry } = useHocs();
-	const close = useHocViewerClose(id);
+	const close = useViewerClose(`/hoc/${id ?? ""}`);
 
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
