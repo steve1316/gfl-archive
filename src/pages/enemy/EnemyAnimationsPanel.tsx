@@ -1,11 +1,11 @@
-import { memo, useCallback, useMemo, useState } from "react";
-import type { MouseEvent } from "react";
+import { memo, useMemo, useState } from "react";
 
 // MaterialUI imports
-import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import type { SxProps, Theme } from "@mui/material";
 
 import SpineStage from "../../components/SpineStage";
-import { STRIPED_STAGE_SX, TOGGLE_ROW_SX } from "../../components/stageStyles";
+import { ANIMATION_STAGE_SX, AnimationsCard } from "archive-kit";
+import type { AnimationsCardRow } from "archive-kit";
 import { enemySpineImageBase, enemySpineUrl } from "../../lib/assets";
 import type { SpineRig } from "../../types/spine";
 
@@ -24,44 +24,48 @@ interface EnemyAnimationsPanelProps {
 	id: number;
 	/** The enemy's rig. */
 	rig: SpineRig;
+	/** Placement of the card in the page's row, such as the top offset that lines it up with the portrait. */
+	sx?: SxProps<Theme>;
 }
 
 /**
- * One enemy's chibi, with the doll page's own controls: a Battle/Dorm toggle when the rig has dorm poses, then archive-kit's animation stage.
- * Both modes play the same skeleton, so the toggle only changes which animations a tap steps through.
+ * One enemy's Animations card, with the doll page's own controls: a Battle/Dorm row when the rig has dorm poses, then archive-kit's animation
+ * stage. Both modes play the same skeleton, so the row only changes which animations a tap steps through. The stage mounts once scrolled near.
  *
  * @param props Component props.
- * @returns The mode toggle and the stage.
+ * @returns The card.
  */
-export default memo(function EnemyAnimationsPanel({ id, rig }: EnemyAnimationsPanelProps) {
+export default memo(function EnemyAnimationsPanel({ id, rig, sx }: EnemyAnimationsPanelProps) {
 	const [dorm, setDorm] = useState(false);
 
 	const names = useMemo(() => ({ battle: rig.anims.filter((name) => !DORM_ANIMATIONS.has(name)), dorm: rig.anims.filter((name) => DORM_ANIMATIONS.has(name)) }), [rig.anims]);
 
-	const handleModeChange = useCallback((_event: MouseEvent<HTMLElement>, value: "battle" | "dorm" | null) => {
-		// Clicking the selected button hands back null, which would leave no mode chosen.
-		if (value !== null) {
-			setDorm(value === "dorm");
+	const rows = useMemo(() => {
+		if (names.dorm.length === 0) {
+			return [];
 		}
-	}, []);
+		const modeRow: AnimationsCardRow<"battle" | "dorm"> = {
+			ariaLabel: "Animation mode",
+			value: dorm ? "dorm" : "battle",
+			options: [
+				{ value: "battle", label: "Battle" },
+				{ value: "dorm", label: "Dorm" }
+			],
+			onChange: (value) => setDorm(value === "dorm")
+		};
+		return [modeRow];
+	}, [names.dorm.length, dorm]);
 
-	return (
-		<>
-			{names.dorm.length > 0 ? (
-				<ToggleButtonGroup size="small" value={dorm ? "dorm" : "battle"} exclusive onChange={handleModeChange} sx={TOGGLE_ROW_SX} aria-label="Animation mode">
-					<ToggleButton value="battle">Battle</ToggleButton>
-					<ToggleButton value="dorm">Dorm</ToggleButton>
-				</ToggleButtonGroup>
-			) : null}
-
-			<SpineStage
-				skelUrl={enemySpineUrl(id, rig.skel, "skel")}
-				atlasUrl={enemySpineUrl(id, rig.atlas, "atlas")}
-				imageBase={enemySpineImageBase(id)}
-				anims={dorm ? names.dorm : names.battle}
-				label="Enemy chibi animation"
-				sx={STRIPED_STAGE_SX}
-			/>
-		</>
+	const stage = (
+		<SpineStage
+			skelUrl={enemySpineUrl(id, rig.skel, "skel")}
+			atlasUrl={enemySpineUrl(id, rig.atlas, "atlas")}
+			imageBase={enemySpineImageBase(id)}
+			anims={dorm ? names.dorm : names.battle}
+			label="Enemy chibi animation"
+			sx={ANIMATION_STAGE_SX}
+		/>
 	);
+
+	return <AnimationsCard lazy rows={rows} stage={stage} sx={sx} />;
 });

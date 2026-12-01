@@ -6,7 +6,7 @@ import { Box, Container, Grid, Paper, Typography, alpha } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { LazySection, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import EnemyAnimationsPanel from "./EnemyAnimationsPanel";
 import CapturedChipsPanel from "./CapturedChipsPanel";
@@ -41,8 +41,9 @@ const styles = {
 		backgroundColor: alpha(theme.palette.background.paper, 0.7),
 		backdropFilter: "blur(6px)"
 	}),
-	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait.
-	besideHero: { mt: { md: 3 } },
+	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait, and still ending level
+	// with the hero so its stage can take the slack.
+	besideHero: { mt: { md: 3 }, height: { md: "calc(100% - 24px)" } },
 	// The cards sharing a row fill it to the taller one from a medium screen up.
 	rowSection: {
 		height: { md: "100%" },
@@ -69,11 +70,6 @@ const styles = {
 	abilityHeading: {
 		mb: 1,
 		fontWeight: 600
-	},
-	chibiColumn: {
-		display: "flex",
-		flexDirection: "column",
-		alignItems: "stretch"
 	}
 } satisfies Record<string, SxProps<Theme>>;
 
@@ -234,16 +230,7 @@ function EnemyDetail({ family, initialId }: EnemyDetailProps) {
 					{/************** The chibi, with the doll page's own controls **************/}
 					{rig !== null ? (
 						<Grid size={{ xs: 12, sm: 6, md: 5, lg: 4 }} sx={{ order: { xs: 3, sm: 2, md: 1 } }}>
-							<Paper sx={[styles.section, styles.besideHero]} variant="outlined">
-								<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
-									Animations
-								</Typography>
-								<Box sx={styles.chibiColumn}>
-									<LazySection minHeight={320}>
-										<EnemyAnimationsPanel id={enemy.id} rig={rig} />
-									</LazySection>
-								</Box>
-							</Paper>
+							<EnemyAnimationsPanel id={enemy.id} rig={rig} sx={styles.besideHero} />
 						</Grid>
 					) : null}
 				</Grid>

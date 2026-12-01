@@ -6,7 +6,7 @@ import { Box, CardMedia, Chip, Container, Grid, Paper, Typography } from "@mui/m
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { ArtPlaceholder, HOC_CARD_ASPECT, LazySection, LoadError, ScrollToTop } from "archive-kit";
+import { ArtPlaceholder, HOC_CARD_ASPECT, LoadError, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import HocAnimationsPanel from "./HocAnimationsPanel";
 import HocSkillsPanel from "./HocSkillsPanel";
@@ -177,15 +177,7 @@ export default function HOCPage() {
 
 					{spineEntry ? (
 						<Grid size={12}>
-							<Paper sx={styles.section} variant="outlined">
-								<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
-									Animations
-								</Typography>
-								{/* Mounted only once scrolled near, since the rigs cost a network round trip most readers never scroll to. */}
-								<LazySection minHeight={420}>
-									<HocAnimationsPanel key={hoc.id} hocId={hoc.id} entry={spineEntry} />
-								</LazySection>
-							</Paper>
+							<HocAnimationsPanel key={hoc.id} hocId={hoc.id} entry={spineEntry} />
 						</Grid>
 					) : null}
 				</Grid>

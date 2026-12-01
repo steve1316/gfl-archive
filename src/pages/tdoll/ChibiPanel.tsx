@@ -1,9 +1,8 @@
-import { memo, useCallback, useMemo, useState } from "react";
-import type { MouseEvent } from "react";
+import { memo, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 // MaterialUI imports
-import { Fab, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Box, Fab, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // MaterialUI icon imports
@@ -11,8 +10,8 @@ import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 import Live2dStage from "../../components/Live2dStage";
 import SpineStage from "../../components/SpineStage";
-import { STRIPED_STAGE_SX, TOGGLE_ROW_SX } from "../../components/stageStyles";
-import { FAB_EXPAND_SX } from "archive-kit";
+import { ANIMATION_STAGE_SX, AnimationsCard, AnimationsToggleRow, FAB_EXPAND_SX } from "archive-kit";
+import type { AnimationsCardRow } from "archive-kit";
 import { skinLive2dModelUrl, spineImageBase, spineUrl } from "../../lib/assets";
 import { resolveSkinLive2dVariant, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
 import type { SpineRig } from "../../types/spine";
@@ -21,8 +20,8 @@ import type { SpineRig } from "../../types/spine";
 export type ChibiMode = "battle" | "dorm" | "live2d";
 
 const styles = {
-	// The Live2D Normal/Damaged row sits under the caption, so it also keeps a gap above.
-	variantGap: { mt: 1 },
+	// The Live2D Normal/Damaged row and dialogue line sit under the caption, so they keep a gap above.
+	below: { mt: 1 },
 	dialogueLine: {
 		mt: 1,
 		fontStyle: "italic",
@@ -48,16 +47,18 @@ interface ChibiPanelProps {
 	live2dVariants: string[];
 	/** Whether the current form/skin combination has a published Live2D model, so the Live2D toggle option can be offered. */
 	hasLive2d: boolean;
+	/** Placement of the card in the page's row, such as the top offset that lines it up with the portrait. */
+	sx?: SxProps<Theme>;
 }
 
 /**
- * The doll's chibi animations: a Battle/Dorm/Live2D toggle, then archive-kit's animation stage, where a tap steps to the next animation or
- * motion and the caption names it. In Live2D mode, a Normal/Damaged toggle and the playing motion's dialogue line follow.
+ * The doll's Animations card: a Battle/Dorm/Live2D row, then archive-kit's animation stage, where a tap steps to the next animation or motion
+ * and the caption names it. In Live2D mode, a Normal/Damaged row and the playing motion's dialogue line follow. The stage mounts once scrolled near.
  *
  * @param props Component props.
- * @returns The mode toggle and the stage.
+ * @returns The card.
  */
-export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId, live2dForm, live2dSkinKey, live2dVariants, hasLive2d }: ChibiPanelProps) {
+export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId, live2dForm, live2dSkinKey, live2dVariants, hasLive2d, sx }: ChibiPanelProps) {
 	// The reader's raw Normal/Damaged pick, independent of the page's own damaged-art toggle, since a reader previewing a Live2D pose
 	// is not necessarily asking to also flip the portrait and hero art. Null until they pick, so the default below applies.
 	const [variantPreference, setVariantPreference] = useState<string | null>(null);
@@ -90,55 +91,55 @@ export default memo(function ChibiPanel({ mode, onSelectMode, spineRig, normalId
 		[live2dViewerLink]
 	);
 
-	const handleModeChange = useCallback(
-		(_event: MouseEvent<HTMLElement>, value: ChibiMode | null) => {
-			// Clicking the selected button hands back null, which would leave no mode chosen.
-			if (value !== null) {
-				onSelectMode(value);
-			}
-		},
-		[onSelectMode]
-	);
+	const rows = useMemo(() => {
+		const modeRow: AnimationsCardRow<ChibiMode> = {
+			ariaLabel: "Animation mode",
+			value: mode,
+			options: [{ value: "battle", label: "Battle" }, { value: "dorm", label: "Dorm" }, ...(hasLive2d ? [{ value: "live2d" as const, label: "Live2D" }] : [])],
+			onChange: onSelectMode
+		};
+		return [modeRow];
+	}, [mode, hasLive2d, onSelectMode]);
 
-	const handleVariantChange = useCallback((_event: MouseEvent<HTMLElement>, value: "normal" | "damaged" | null) => {
-		if (value !== null) {
-			setVariantPreference(value);
-		}
-	}, []);
+	let stage = null;
+	if (mode === "live2d") {
+		stage = <Live2dStage modelUrl={live2dModelUrl} motions={motions} label="T-Doll Live2D model" onMotionChange={setMotion} overlay={live2dOverlay} resetCorner="left" sx={ANIMATION_STAGE_SX} />;
+	} else if (spineRig) {
+		stage = (
+			<SpineStage
+				skelUrl={spineUrl(normalId, spineRig.skel, "skel")}
+				atlasUrl={spineUrl(normalId, spineRig.atlas, "atlas")}
+				imageBase={spineImageBase(normalId, spineRig.atlas)}
+				anims={spineRig.anims}
+				label="T-Doll chibi animation"
+				sx={ANIMATION_STAGE_SX}
+			/>
+		);
+	}
 
-	return (
-		<>
-			<ToggleButtonGroup size="small" value={mode} exclusive onChange={handleModeChange} sx={TOGGLE_ROW_SX} aria-label="Animation mode">
-				<ToggleButton value="battle">Battle</ToggleButton>
-				<ToggleButton value="dorm">Dorm</ToggleButton>
-				{hasLive2d ? <ToggleButton value="live2d">Live2D</ToggleButton> : null}
-			</ToggleButtonGroup>
+	const showVariants = mode === "live2d" && hasBothVariants;
+	const showLine = mode === "live2d" && Boolean(dialogueLine);
+	const below =
+		showVariants || showLine ? (
+			<Box sx={styles.below}>
+				{showVariants ? (
+					<AnimationsToggleRow<string>
+						ariaLabel="Live2D variant"
+						value={variant}
+						options={[
+							{ value: "normal", label: "Normal" },
+							{ value: "damaged", label: "Damaged" }
+						]}
+						onChange={setVariantPreference}
+					/>
+				) : null}
+				{showLine ? (
+					<Typography variant="body2" sx={styles.dialogueLine}>
+						{dialogueLine}
+					</Typography>
+				) : null}
+			</Box>
+		) : null;
 
-			{mode === "live2d" ? (
-				<Live2dStage modelUrl={live2dModelUrl} motions={motions} label="T-Doll Live2D model" onMotionChange={setMotion} overlay={live2dOverlay} resetCorner="left" sx={STRIPED_STAGE_SX} />
-			) : spineRig ? (
-				<SpineStage
-					skelUrl={spineUrl(normalId, spineRig.skel, "skel")}
-					atlasUrl={spineUrl(normalId, spineRig.atlas, "atlas")}
-					imageBase={spineImageBase(normalId, spineRig.atlas)}
-					anims={spineRig.anims}
-					label="T-Doll chibi animation"
-					sx={STRIPED_STAGE_SX}
-				/>
-			) : null}
-
-			{mode === "live2d" && hasBothVariants ? (
-				<ToggleButtonGroup size="small" value={variant} exclusive onChange={handleVariantChange} sx={[TOGGLE_ROW_SX, styles.variantGap]} aria-label="Live2D variant">
-					<ToggleButton value="normal">Normal</ToggleButton>
-					<ToggleButton value="damaged">Damaged</ToggleButton>
-				</ToggleButtonGroup>
-			) : null}
-
-			{mode === "live2d" && dialogueLine ? (
-				<Typography variant="body2" sx={styles.dialogueLine}>
-					{dialogueLine}
-				</Typography>
-			) : null}
-		</>
-	);
+	return <AnimationsCard lazy rows={rows} stage={stage} below={below} sx={sx} />;
 });

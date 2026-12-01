@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // Component imports
-import { LazySection, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import ChibiPanel from "./ChibiPanel";
 import type { ChibiMode } from "./ChibiPanel";
@@ -46,8 +46,9 @@ const styles = {
 		backgroundColor: alpha(theme.palette.background.paper, 0.7),
 		backdropFilter: "blur(6px)"
 	}),
-	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait.
-	besideHero: { mt: { md: 3 } },
+	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait, and still ending level
+	// with the hero so its stage can take the slack.
+	besideHero: { mt: { md: 3 }, height: { md: "calc(100% - 24px)" } },
 	// The two sections under the hero share a row from a medium screen up, so they fill it to the taller one.
 	// Narrower screens keep natural heights, where equalising would pair a card with the taller Animations one.
 	rowSection: {
@@ -80,11 +81,6 @@ const styles = {
 	abilityHeading: {
 		mb: 1,
 		fontWeight: 600
-	},
-	// The Spine stage tracks its container, so this is what actually decides how large the chibi draws.
-	chibiColumn: {
-		maxWidth: { xs: 480, lg: 340 },
-		mx: "auto"
 	}
 } satisfies Record<string, SxProps<Theme>>;
 
@@ -515,25 +511,17 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 
 					{showAnimations ? (
 						<Grid size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }} sx={{ order: { xs: 3, sm: 2, md: 1 } }}>
-							<Paper sx={[styles.section, styles.besideHero]} variant="outlined">
-								<Typography variant="h6" component="h2" sx={styles.sectionHeading}>
-									Animations
-								</Typography>
-								<Box sx={styles.chibiColumn}>
-									<LazySection minHeight={320}>
-										<ChibiPanel
-											mode={chibiMode}
-											onSelectMode={setChibiMode}
-											spineRig={spineRig}
-											normalId={tdoll.normal.id}
-											live2dForm={live2dForm}
-											live2dSkinKey={live2dSkinKey}
-											live2dVariants={live2dVariants}
-											hasLive2d={hasLive2d}
-										/>
-									</LazySection>
-								</Box>
-							</Paper>
+							<ChibiPanel
+								mode={chibiMode}
+								onSelectMode={setChibiMode}
+								spineRig={spineRig}
+								normalId={tdoll.normal.id}
+								live2dForm={live2dForm}
+								live2dSkinKey={live2dSkinKey}
+								live2dVariants={live2dVariants}
+								hasLive2d={hasLive2d}
+								sx={styles.besideHero}
+							/>
 						</Grid>
 					) : null}
 				</Grid>

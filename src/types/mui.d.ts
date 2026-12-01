@@ -15,8 +15,6 @@ declare module "@mui/material/styles" {
 		ingredient: Record<keyof typeof INGREDIENT_COLOURS, string>;
 		/** The formation tile grid: an unused square, the lines between squares, the doll's own square, and a buffed one. */
 		tile: { empty: string; line: string; self: string; buff: string };
-		/** The two tones of the diagonal stripe behind the animation panel. */
-		stripe: { dark: string; light: string };
 	}
 
 	interface PaletteOptions {
@@ -26,7 +24,5 @@ declare module "@mui/material/styles" {
 		ingredient?: Record<keyof typeof INGREDIENT_COLOURS, string>;
 		/** The formation tile grid: an unused square, the lines between squares, the doll's own square, and a buffed one. */
 		tile?: { empty: string; line: string; self: string; buff: string };
-		/** The two tones of the diagonal stripe behind the animation panel. */
-		stripe?: { dark: string; light: string };
 	}
 }

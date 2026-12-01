@@ -1,16 +1,16 @@
-import { useCallback, useMemo, useState } from "react";
-import type { MouseEvent } from "react";
-
-// MaterialUI imports
-import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { useMemo, useState } from "react";
 
 import Live2dStage from "../../components/Live2dStage";
 import SpineStage from "../../components/SpineStage";
-import { STRIPED_STAGE_SX, TOGGLE_ROW_SX } from "../../components/stageStyles";
+import { ANIMATION_STAGE_SX, AnimationsCard } from "archive-kit";
+import type { AnimationsCardRow } from "archive-kit";
 import { hocLive2dModelUrl, hocSpineImageBase, hocSpineUrl } from "../../lib/assets";
 import { hasHocLive2d } from "../../lib/processData";
 import { useHocLive2dMotions } from "../../lib/useLive2dMotions";
 import type { HocSpineEntry } from "../../types/spine";
+
+/** The card's height from md up, which keeps the stage about as tall as the doll page's (340px) with nothing beside it to stretch it. */
+const CARD_SX = { minHeight: { md: 490 } };
 
 /** Props for HocAnimationsPanel. */
 interface HocAnimationsPanelProps {
@@ -21,11 +21,11 @@ interface HocAnimationsPanelProps {
 }
 
 /**
- * A HOC's chibi animations: a toggle between the battle rig, each crew rig and, when the manifest lists one, the HOC's Live2D model, then
- * archive-kit's animation stage. A tap steps to the next animation or motion, as on the T-Doll page.
+ * A HOC's Animations card: a row of the battle rig, each crew rig and, when the manifest lists one, the HOC's Live2D model, then archive-kit's
+ * animation stage. A tap steps to the next animation or motion, as on the T-Doll page. The stage mounts once scrolled near.
  *
  * @param props Component props.
- * @returns The rig toggle and the stage.
+ * @returns The card.
  */
 export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelProps) {
 	const rigs = useMemo(() => [entry.combat, ...entry.crew], [entry]);
@@ -36,44 +36,37 @@ export default function HocAnimationsPanel({ hocId, entry }: HocAnimationsPanelP
 
 	const rig = rigs[rigIndex] ?? entry.combat;
 	const hasLive2d = hasHocLive2d(hocId);
-	const motions = useHocLive2dMotions(hasLive2d ? hocId : undefined);
+	// Gated on Live2D being selected, as on the doll page, since the motions are their own network request.
+	const motions = useHocLive2dMotions(hasLive2d && live2dActive ? hocId : undefined);
 
-	const handleModeChange = useCallback((_event: MouseEvent<HTMLElement>, value: number | "live2d" | null) => {
-		// Clicking the selected button hands back null, which would leave no rig chosen.
-		if (value === null) {
-			return;
-		}
-		if (value === "live2d") {
-			setLive2dActive(true);
-			return;
-		}
-		setLive2dActive(false);
-		setRigIndex(value);
-	}, []);
+	const rows = useMemo(() => {
+		const rigRow: AnimationsCardRow<number | "live2d"> = {
+			ariaLabel: "Rig",
+			value: live2dActive ? "live2d" : rigIndex,
+			options: [...rigs.map((_rig, index) => ({ value: index, label: index === 0 ? "Battle" : `Crew ${index}` })), ...(hasLive2d ? [{ value: "live2d" as const, label: "Live2D" }] : [])],
+			onChange: (value) => {
+				setLive2dActive(value === "live2d");
+				if (value !== "live2d") {
+					setRigIndex(value);
+				}
+			}
+		};
+		return [rigRow];
+	}, [rigs, rigIndex, live2dActive, hasLive2d]);
 
-	return (
-		<>
-			<ToggleButtonGroup size="small" value={live2dActive ? "live2d" : rigIndex} exclusive onChange={handleModeChange} sx={TOGGLE_ROW_SX} aria-label="Rig">
-				{rigs.map((_rig, index) => (
-					<ToggleButton key={index} value={index}>
-						{index === 0 ? "Battle" : `Crew ${index}`}
-					</ToggleButton>
-				))}
-				{hasLive2d ? <ToggleButton value="live2d">Live2D</ToggleButton> : null}
-			</ToggleButtonGroup>
-
-			{live2dActive ? (
-				<Live2dStage modelUrl={hocLive2dModelUrl(hocId)} motions={motions} label="HOC Live2D model" sx={STRIPED_STAGE_SX} />
-			) : (
-				<SpineStage
-					skelUrl={hocSpineUrl(hocId, rig.skel, "skel")}
-					atlasUrl={hocSpineUrl(hocId, rig.atlas, "atlas")}
-					imageBase={hocSpineImageBase(hocId)}
-					anims={rig.anims}
-					label="HOC chibi animation"
-					sx={STRIPED_STAGE_SX}
-				/>
-			)}
-		</>
+	const stage = live2dActive ? (
+		<Live2dStage modelUrl={hocLive2dModelUrl(hocId)} motions={motions} label="HOC Live2D model" sx={ANIMATION_STAGE_SX} />
+	) : (
+		<SpineStage
+			skelUrl={hocSpineUrl(hocId, rig.skel, "skel")}
+			atlasUrl={hocSpineUrl(hocId, rig.atlas, "atlas")}
+			imageBase={hocSpineImageBase(hocId)}
+			anims={rig.anims}
+			label="HOC chibi animation"
+			sx={ANIMATION_STAGE_SX}
+		/>
 	);
+
+	// The card spans a whole row with nothing beside it to give it a height, so it holds one that keeps the stage about 340px tall.
+	return <AnimationsCard lazy rows={rows} stage={stage} sx={CARD_SX} />;
 }
