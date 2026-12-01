@@ -9,11 +9,10 @@ import type { SxProps, Theme } from "@mui/material";
 import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
 
 import { RarityLabel, TypeBadge } from "../../components/DollBadges";
-import HighlightedName from "../../components/HighlightedName";
+import { findNameMatch, HighlightedName } from "archive-kit";
 import { formatBuildTime } from "../../lib/buildTime";
 import { equipmentDollName, usableSummary } from "../../lib/equipmentDisplay";
 import { statName } from "../../lib/equipmentStats";
-import { findNameMatch } from "../../lib/nameSearch";
 import type { Equipment } from "../../types/equipment";
 
 // //////////////////////////////////////////////////////////////////////////////////////////////////

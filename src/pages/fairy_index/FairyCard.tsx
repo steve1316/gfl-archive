@@ -5,11 +5,9 @@ import { Link } from "react-router-dom";
 import { Box, Card, CardActionArea, CardMedia, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import HighlightedName from "../../components/HighlightedName";
+import { ArtPlaceholder, findNameMatch, HighlightedName } from "archive-kit";
 import { fairyFormUrl } from "../../lib/assets";
 import { FAIRY_STAT_KEYS, FAIRY_STAT_LABELS, formatFairyStat } from "../../lib/fairyStats";
-import { findNameMatch } from "../../lib/nameSearch";
 import { hasFairyForm } from "../../lib/processData";
 import type { FairyStatValues } from "../../types/fairy";
 

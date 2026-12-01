@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useState } from "react";
 
 import { Box, MenuItem, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 
-import LevelSlider from "../../components/LevelSlider";
+import { LevelSlider } from "archive-kit";
 import SpineStage from "../../components/SpineStage";
 import { spineImageBase, spineUrl } from "../../lib/assets";
 import { loadSpineRigs } from "../../lib/data";

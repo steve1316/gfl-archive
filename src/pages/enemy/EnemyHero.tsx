@@ -10,10 +10,9 @@ import type { SxProps, Theme } from "@mui/material";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
+import { ArtPlaceholder, ENEMY_HERO_CARD_ASPECT, FAB_EXPAND_SX } from "archive-kit";
 import FactionIcon from "../../components/FactionIcon";
 import EnemyProfilePanel from "./EnemyProfilePanel";
-import { ENEMY_HERO_CARD_ASPECT, FAB_EXPAND_SX } from "../../lib/artLayout";
 import { factionEmblemUrl } from "../../lib/assets";
 import { hasFactionEmblem } from "../../lib/processData";
 import { FACTION_COLOURS } from "../../theme/palette";

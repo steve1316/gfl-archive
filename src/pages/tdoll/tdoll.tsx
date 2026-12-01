@@ -2,14 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // Component imports
-import LazySection from "../../components/LazySection";
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
+import { LazySection, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import ChibiPanel from "./ChibiPanel";
 import type { ChibiMode } from "./ChibiPanel";
 import DollHero from "./DollHero";
-import PageBackdrop from "../../components/PageBackdrop";
 import SkillsPanel from "./SkillsPanel";
 import StatsPanel from "./StatsPanel";
 import TilesPanel from "./TilesPanel";

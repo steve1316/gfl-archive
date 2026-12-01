@@ -5,7 +5,7 @@ import { Box, IconButton, Skeleton, Typography, alpha, styled } from "@mui/mater
 import type { SxProps, Theme } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
-import LoadError from "../../components/LoadError";
+import { LoadError } from "archive-kit";
 import { storyBackgroundUrl } from "../../lib/assets";
 import type { StoryChapter, StoryChapterSummary } from "../../types/story";
 import { pane } from "./styles";

@@ -4,10 +4,8 @@ import type { ChangeEvent } from "react";
 import { Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, TextField, Typography } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import FilterChip from "../../components/FilterChip";
+import { ArtPlaceholder, FilterChip, matchesAnyName, normaliseName } from "archive-kit";
 import { enemyCardUrl } from "../../lib/assets";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { hasEnemyArt } from "../../lib/processData";
 import { FACTION_COLOURS } from "../../theme/palette";
 import type { FormationEnemy } from "../../types/formation";

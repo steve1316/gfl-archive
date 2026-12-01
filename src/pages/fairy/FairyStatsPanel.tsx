@@ -4,8 +4,7 @@ import { memo, useMemo, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import LevelSlider from "../../components/LevelSlider";
-import StarRankPicker from "../../components/StarRankPicker";
+import { LevelSlider, StarRankPicker } from "archive-kit";
 import { FAIRY_MAX_STARS, FAIRY_STAT_KEYS, FAIRY_STAT_LABELS, effectiveStars, fairyStats, formatFairyStat } from "../../lib/fairyStats";
 import type { Fairy, FairyConstants } from "../../types/fairy";
 

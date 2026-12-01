@@ -21,7 +21,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import { uiUrl } from "../lib/assets";
 import { enemySearchIndex, fairySearchIndex, hocSearchIndex, searchIndex } from "../lib/data";
-import { matchesAnyName, normaliseName } from "../lib/nameSearch";
+import { matchesAnyName, normaliseName } from "archive-kit";
 
 const HomeIcon = uiUrl("home_icon.png");
 const IndexIcon = uiUrl("index_icon.png");

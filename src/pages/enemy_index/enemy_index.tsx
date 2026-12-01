@@ -1,23 +1,17 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 // MaterialUI imports
-import { Box, Button, Container, Divider, Grid } from "@mui/material";
+import { Box, Button, Container, Divider } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
 import FactionIcon from "../../components/FactionIcon";
-import FilterChip from "../../components/FilterChip";
-import FilterPanel from "../../components/FilterPanel";
-import { ChipRow, ChipRowDivider } from "../../components/FilterRows";
-import IndexSummaryBar from "../../components/IndexSummaryBar";
-import type { ActiveFilter, SortOption } from "../../components/IndexSummaryBar";
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
+import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import type { ActiveFilter, SortOption } from "archive-kit";
 import EnemyCard from "./EnemyCard";
 
 import { ENEMY_RANK_LABELS } from "../../lib/enemyRanks";
 import { FACTION_COLOURS } from "../../theme/palette";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { useEnemies } from "../../lib/useEnemies";
 import type { Enemy, EnemyRankKey } from "../../types/enemy";
 
@@ -345,13 +339,13 @@ export default function EnemyIndex() {
 
 				{loadFailed && <LoadError what="the enemies" onRetry={handleRetryLoad} />}
 
-				<Grid container spacing={4}>
-					{visible.map((enemy) => (
-						<Grid key={enemy.id} size={{ xs: 6, sm: 4, md: 3, lg: 2.4 }}>
-							<EnemyCard id={enemy.id} name={enemy.name} faction={enemy.faction} boss={enemy.boss} capturable={enemy.capturable} ranks={enemy.ranks} highlight={deferredQuery} />
-						</Grid>
-					))}
-				</Grid>
+				<CardGrid
+					items={visible}
+					getKey={(enemy) => enemy.id}
+					renderItem={(enemy) => (
+						<EnemyCard id={enemy.id} name={enemy.name} faction={enemy.faction} boss={enemy.boss} capturable={enemy.capturable} ranks={enemy.ranks} highlight={deferredQuery} />
+					)}
+				/>
 
 				{remaining > 0 && (
 					<Box sx={styles.loadMore}>

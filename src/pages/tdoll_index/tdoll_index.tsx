@@ -1,20 +1,16 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 // Component imports
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
-import FilterPanel from "../../components/FilterPanel";
+import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import type { SortOption } from "archive-kit";
 import DollCard from "../../components/DollCard";
 import DollFilterRows from "./DollFilterRows";
-import IndexSummaryBar from "../../components/IndexSummaryBar";
-import type { SortOption } from "../../components/IndexSummaryBar";
 
 // MaterialUI imports
-import { Box, Container, Grid, Divider, Button } from "@mui/material";
+import { Box, Container, Divider, Button } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 import { loadAllDolls, searchIndex } from "../../lib/data";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { formatBuildTimeQuery, isIncompleteBuildTime, matchesBuildTime, parseBuildTime } from "../../lib/buildTime";
 import { useLive2dAvailability } from "../../lib/useLive2dAvailability";
 import type { TDoll, TDollForm } from "../../types/tdoll";
@@ -423,22 +419,23 @@ export default function TDoll_Index() {
 				{loadFailed && <LoadError what="the T-Dolls" onRetry={handleRetryLoad} />}
 
 				{/* Search Results */}
-				<Grid container spacing={4}>
-					{visible.map((tdoll) => (
-						<Grid key={tdoll.normal.id} size={{ xs: 6, sm: 4, md: 3, lg: 2 }}>
-							<DollCard
-								id={tdoll.normal.id}
-								name={tdoll.selected.name}
-								type={tdoll.selected.type}
-								rarity={tdoll.selected.rarity}
-								isMod={tdoll.selected === tdoll.mod}
-								image={tdoll.selected.assets.images.card ?? ""}
-								to={`/tdoll/${tdoll.normal.id}`}
-								highlight={deferredQuery}
-							/>
-						</Grid>
-					))}
-				</Grid>
+				<CardGrid
+					items={visible}
+					getKey={(tdoll) => tdoll.normal.id}
+					size={{ xs: 6, sm: 4, md: 3, lg: 2 }}
+					renderItem={(tdoll) => (
+						<DollCard
+							id={tdoll.normal.id}
+							name={tdoll.selected.name}
+							type={tdoll.selected.type}
+							rarity={tdoll.selected.rarity}
+							isMod={tdoll.selected === tdoll.mod}
+							image={tdoll.selected.assets.images.card ?? ""}
+							to={`/tdoll/${tdoll.normal.id}`}
+							highlight={deferredQuery}
+						/>
+					)}
+				/>
 
 				{visible.length < matches.length && (
 					<Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>

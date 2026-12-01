@@ -4,12 +4,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import ArtZoomControls from "../../components/ArtZoomControls";
-import LoadError from "../../components/LoadError";
-import { useArtPanBounds, useCloseOnEscape } from "../../hooks/useArtViewer";
-import { useZoomPan } from "../../hooks/useZoomPan";
-import { containArtSx } from "../../lib/artLayout";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
 import { skinFormKey, skinKeyOf } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import NotFound404 from "../../not_found_404";

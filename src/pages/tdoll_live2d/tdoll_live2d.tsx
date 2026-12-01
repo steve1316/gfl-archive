@@ -8,12 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import ArtZoomControls from "../../components/ArtZoomControls";
-import FilterChip from "../../components/FilterChip";
-import LoadError from "../../components/LoadError";
-import { useCloseOnEscape } from "../../hooks/useArtViewer";
-import { useZoomPan } from "../../hooks/useZoomPan";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useCloseOnEscape, useZoomPan } from "archive-kit";
 import { skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import { motionTabs, resolveSkinLive2dVariant, useSkinLive2dForms, useSkinLive2dMotions } from "../../lib/useLive2dMotions";

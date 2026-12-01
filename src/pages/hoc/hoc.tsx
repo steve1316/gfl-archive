@@ -6,16 +6,12 @@ import { Box, CardMedia, Chip, Container, Grid, Paper, Typography } from "@mui/m
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import LazySection from "../../components/LazySection";
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
+import { ArtPlaceholder, HOC_CARD_ASPECT, LazySection, LoadError, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import HocAnimationsPanel from "./HocAnimationsPanel";
 import HocSkillsPanel from "./HocSkillsPanel";
 import HocStatsPanel from "./HocStatsPanel";
 
-import { HOC_CARD_ASPECT } from "../../lib/artLayout";
 import { hocCardUrl, hocFullArtUrl } from "../../lib/assets";
 import { formatBuildTime } from "../../lib/buildTime";
 import { loadHocSpineRigs } from "../../lib/data";

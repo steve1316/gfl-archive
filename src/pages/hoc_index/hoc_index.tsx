@@ -1,22 +1,16 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 // MaterialUI imports
-import { Box, Container, Divider, Grid } from "@mui/material";
+import { Box, Container, Divider } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import FilterChip from "../../components/FilterChip";
-import FilterPanel from "../../components/FilterPanel";
-import { ChipRow, ChipRowDivider } from "../../components/FilterRows";
-import IndexSummaryBar from "../../components/IndexSummaryBar";
-import type { ActiveFilter, SortOption } from "../../components/IndexSummaryBar";
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
+import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import type { ActiveFilter, SortOption } from "archive-kit";
 import HocCard from "./HocCard";
 
 import { useHocs } from "../../lib/useHocs";
 import { hocStats } from "../../lib/hocStats";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { useLive2dAvailability } from "../../lib/useLive2dAvailability";
 import type { Hoc, HocStatValues } from "../../types/hoc";
 
@@ -304,13 +298,11 @@ export default function HOCIndex() {
 
 				{loadFailed && <LoadError what="the HOCs" onRetry={handleRetryLoad} />}
 
-				<Grid container spacing={4}>
-					{sorted.map((hoc) => (
-						<Grid key={hoc.id} size={{ xs: 6, sm: 4, md: 3, lg: 2.4 }}>
-							<HocCard id={hoc.id} name={hoc.name} className={hoc.className} stats={hoc.maxStats} highlight={deferredQuery} />
-						</Grid>
-					))}
-				</Grid>
+				<CardGrid
+					items={sorted}
+					getKey={(hoc) => hoc.id}
+					renderItem={(hoc) => <HocCard id={hoc.id} name={hoc.name} className={hoc.className} stats={hoc.maxStats} highlight={deferredQuery} />}
+				/>
 			</Container>
 		</Box>
 	);

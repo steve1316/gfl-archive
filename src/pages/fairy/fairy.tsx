@@ -9,16 +9,13 @@ import { Box, Button, CardMedia, Chip, Container, Fab, Grid, Paper, ToggleButton
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import ArtPlaceholder from "../../components/ArtPlaceholder";
+import { ArtPlaceholder, containArtSx, FAB_EXPAND_SX, LoadError, ScrollToTop } from "archive-kit";
 import Live2dStage from "../../components/Live2dStage";
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
 import NotFound404 from "../../not_found_404";
 import FairySkillPanel from "./FairySkillPanel";
 import FairyStatsPanel from "./FairyStatsPanel";
 import FairyTalentsPopover from "./FairyTalentsPopover";
 
-import { FAB_EXPAND_SX, containArtSx } from "../../lib/artLayout";
 import { fairyFormUrl, fairyLive2dModelUrl } from "../../lib/assets";
 import { formatBuildTime } from "../../lib/buildTime";
 import { FAIRY_MAX_STARS, fairyForm, fairyFormLabel } from "../../lib/fairyStats";

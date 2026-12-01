@@ -1,21 +1,15 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 // MaterialUI imports
-import { Box, Container, Divider, Grid } from "@mui/material";
+import { Box, Container, Divider } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import FilterChip from "../../components/FilterChip";
-import FilterPanel from "../../components/FilterPanel";
-import { ChipRow, ChipRowDivider } from "../../components/FilterRows";
-import IndexSummaryBar from "../../components/IndexSummaryBar";
-import type { ActiveFilter, SortOption } from "../../components/IndexSummaryBar";
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
+import { CardGrid, ChipRow, ChipRowDivider, FilterChip, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import type { ActiveFilter, SortOption } from "archive-kit";
 import FairyCard from "./FairyCard";
 
 import { FAIRY_MAX_STARS, FAIRY_STAT_KEYS, FAIRY_STAT_LABELS, fairyStats } from "../../lib/fairyStats";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { useFairies } from "../../lib/useFairies";
 import { useLive2dAvailability } from "../../lib/useLive2dAvailability";
 import type { Fairy, FairyStatKey, FairyStatValues } from "../../types/fairy";
@@ -316,13 +310,12 @@ export default function FairyIndex() {
 
 				{loadFailed && <LoadError what="the Fairies" onRetry={handleRetryLoad} />}
 
-				<Grid container spacing={4}>
-					{sorted.map((fairy) => (
-						<Grid key={fairy.id} size={{ xs: 6, sm: 4, md: 3 }}>
-							<FairyCard id={fairy.id} name={fairy.name} typeName={fairy.typeName} stats={fairy.maxStats} highlight={deferredQuery} />
-						</Grid>
-					))}
-				</Grid>
+				<CardGrid
+					items={sorted}
+					getKey={(fairy) => fairy.id}
+					size={{ xs: 6, sm: 4, md: 3 }}
+					renderItem={(fairy) => <FairyCard id={fairy.id} name={fairy.name} typeName={fairy.typeName} stats={fairy.maxStats} highlight={deferredQuery} />}
+				/>
 			</Container>
 		</Box>
 	);

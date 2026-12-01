@@ -9,10 +9,9 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
-import { FAB_EXPAND_SX, cardArtSx } from "../../lib/artLayout";
+import { ArtPlaceholder, cardArtSx, FAB_EXPAND_SX } from "archive-kit";
 import { uiUrl } from "../../lib/assets";
 import { RarityStars, TypeBadge } from "../../components/DollBadges";
-import ArtPlaceholder from "../../components/ArtPlaceholder";
 import ProfilePanel from "./ProfilePanel";
 import type { DollProduction, DollProfile, RawSkins, SpecRow } from "../../types/tdoll";
 

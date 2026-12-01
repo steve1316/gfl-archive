@@ -6,10 +6,9 @@ import type { SxProps, Theme } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
-import { SkinBackdrop } from "archive-kit";
+import { LoadError, SkinBackdrop } from "archive-kit";
 
 import DollCard from "./DollCard";
-import LoadError from "./LoadError";
 import { skinKeyOf } from "../lib/assets";
 import { loadDoll } from "../lib/data";
 import type { TDoll } from "../types/tdoll";

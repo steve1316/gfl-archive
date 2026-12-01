@@ -12,7 +12,7 @@ import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 import Live2dStage from "../../components/Live2dStage";
 import SpineStage from "../../components/SpineStage";
 import { STRIPED_STAGE_SX, TOGGLE_ROW_SX } from "../../components/stageStyles";
-import { FAB_EXPAND_SX } from "../../lib/artLayout";
+import { FAB_EXPAND_SX } from "archive-kit";
 import { skinLive2dModelUrl, spineImageBase, spineUrl } from "../../lib/assets";
 import { resolveSkinLive2dVariant, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
 import type { SpineRig } from "../../types/spine";

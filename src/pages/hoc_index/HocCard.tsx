@@ -5,12 +5,9 @@ import { Link } from "react-router-dom";
 import { Box, Card, CardActionArea, CardMedia, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import HighlightedName from "../../components/HighlightedName";
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import { HOC_CARD_ASPECT } from "../../lib/artLayout";
+import { ArtPlaceholder, findNameMatch, HighlightedName, HOC_CARD_ASPECT } from "archive-kit";
 import { hocCardUrl } from "../../lib/assets";
 import { HOC_STAT_KEYS, HOC_STAT_LABELS } from "../../lib/hocStats";
-import { findNameMatch } from "../../lib/nameSearch";
 import { hasHocArt } from "../../lib/processData";
 import type { HocStatValues } from "../../types/hoc";
 

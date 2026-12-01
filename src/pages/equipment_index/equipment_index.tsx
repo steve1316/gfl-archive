@@ -1,23 +1,18 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 // MaterialUI imports
-import { Box, Button, Container, Divider, Grid, Slider, Typography } from "@mui/material";
+import { Box, Button, Container, Divider, Slider, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
-import FilterPanel from "../../components/FilterPanel";
-import IndexSummaryBar from "../../components/IndexSummaryBar";
-import type { ActiveFilter, SortOption } from "../../components/IndexSummaryBar";
-import type { RarityFilterEntry } from "../../components/FilterRows";
+import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, matchesAnyName, normaliseName, ScrollToTop } from "archive-kit";
+import type { ActiveFilter, RarityFilterEntry, SortOption } from "archive-kit";
 import EquipmentFilterRows from "./EquipmentFilterRows";
 import EquipmentCard from "./EquipmentCard";
 import EquipmentDialog from "./EquipmentDialog";
 
 import { loadEquipment, searchIndex } from "../../lib/data";
 import { EQUIPMENT_RARITIES } from "../../lib/equipmentDisplay";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { formatBuildTimeQuery, isIncompleteBuildTime, matchesBuildTime, parseBuildTime } from "../../lib/buildTime";
 import type { Equipment, EquipmentType } from "../../types/equipment";
 
@@ -489,13 +484,11 @@ export default function EquipmentIndex() {
 
 				{loadFailed && <LoadError what="the equipment" onRetry={handleRetryLoad} />}
 
-				<Grid container spacing={4}>
-					{visible.map((item) => (
-						<Grid key={item.id} size={{ xs: 6, sm: 4, md: 3, lg: 2.4 }}>
-							<EquipmentCard equipment={item} typeLabel={item.typeLabel} level={deferredLevel} highlight={deferredQuery} onOpen={handleOpenItem} />
-						</Grid>
-					))}
-				</Grid>
+				<CardGrid
+					items={visible}
+					getKey={(item) => item.id}
+					renderItem={(item) => <EquipmentCard equipment={item} typeLabel={item.typeLabel} level={deferredLevel} highlight={deferredQuery} onOpen={handleOpenItem} />}
+				/>
 
 				{visible.length < matches.length && (
 					<Box sx={styles.loadMore}>

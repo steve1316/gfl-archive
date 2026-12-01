@@ -1,8 +1,7 @@
 import { memo } from "react";
 
-import FilterChip from "../../components/FilterChip";
-import { ChipRow, ChipRowDivider, RarityChipRow } from "../../components/FilterRows";
-import type { RarityFilterEntry } from "../../components/FilterRows";
+import { ChipRow, ChipRowDivider, FilterChip, RarityChipRow } from "archive-kit";
+import type { RarityFilterEntry } from "archive-kit";
 import type { EquipmentType } from "../../types/equipment";
 
 /** Props for EquipmentFilterRows. */

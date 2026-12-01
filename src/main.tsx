@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter as Router } from "react-router-dom";
 
 import App from "./App";
-import ScrollToTopOnNavigate from "./components/ScrollToTopOnNavigate";
+import { ScrollToTopOnNavigate } from "archive-kit";
 
 /** The path the site is served under, without its trailing slash, as the router's basename expects. */
 const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, "");

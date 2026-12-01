@@ -4,7 +4,7 @@ import { memo, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import LevelSlider from "../../components/LevelSlider";
+import { LevelSlider } from "archive-kit";
 import { describeSkill } from "../../lib/skillText";
 import type { FairySkill } from "../../types/fairy";
 

@@ -8,12 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import ArtZoomControls from "../../components/ArtZoomControls";
-import LoadError from "../../components/LoadError";
-import { useArtPanBounds, useCloseOnEscape } from "../../hooks/useArtViewer";
-import { useZoomPan } from "../../hooks/useZoomPan";
-import { containArtSx } from "../../lib/artLayout";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
 import { fairyFormUrl } from "../../lib/assets";
 import { fairyFormLabel } from "../../lib/fairyStats";
 import { hasFairyForm } from "../../lib/processData";

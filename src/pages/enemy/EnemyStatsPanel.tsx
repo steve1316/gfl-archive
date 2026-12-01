@@ -4,8 +4,8 @@ import { memo } from "react";
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import RankBar from "../../components/RankBar";
-import { ENEMY_RANK_LABELS } from "../../lib/enemyRanks";
+import { RankBar } from "archive-kit";
+import { ENEMY_MAX_RANK, ENEMY_RANK_LABELS } from "../../lib/enemyRanks";
 import type { EnemyRankKey, EnemyRankValues, EnemyStatKey, EnemyStatValues } from "../../types/enemy";
 
 /**
@@ -93,7 +93,7 @@ export default memo(function EnemyStatsPanel({ stats, ranks, level }: EnemyStats
 									{row.label}
 								</TableCell>
 								<TableCell sx={styles.rankCell}>
-									<RankBar value={ranks[row.rank]} label={ENEMY_RANK_LABELS[row.rank]} />
+									<RankBar value={ranks[row.rank]} max={ENEMY_MAX_RANK} label={ENEMY_RANK_LABELS[row.rank]} />
 								</TableCell>
 								<TableCell align="right">{stats[row.key].toLocaleString()}</TableCell>
 							</TableRow>

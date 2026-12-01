@@ -8,13 +8,7 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
-import ArtZoomControls from "../../components/ArtZoomControls";
-import FilterChip from "../../components/FilterChip";
-import LoadError from "../../components/LoadError";
-import StarRankPicker from "../../components/StarRankPicker";
-import { useCloseOnEscape } from "../../hooks/useArtViewer";
-import { useZoomPan } from "../../hooks/useZoomPan";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, StarRankPicker, useCloseOnEscape, useZoomPan } from "archive-kit";
 import { fairyLive2dModelUrl } from "../../lib/assets";
 import { FAIRY_MAX_STARS, fairyForm } from "../../lib/fairyStats";
 import { hasFairyLive2d } from "../../lib/processData";

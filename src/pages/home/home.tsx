@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 // Component imports
-import ScrollToTop from "../../components/ScrollToTop";
+import { ScrollToTop } from "archive-kit";
 import DollCarousel from "../../components/DollCarousel";
 
 // MaterialUI imports

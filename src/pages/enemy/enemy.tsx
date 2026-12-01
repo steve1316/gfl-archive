@@ -6,11 +6,8 @@ import { Box, Container, Grid, Paper, Typography, alpha } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import LoadError from "../../components/LoadError";
-import ScrollToTop from "../../components/ScrollToTop";
+import { LazySection, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
-import PageBackdrop from "../../components/PageBackdrop";
-import LazySection from "../../components/LazySection";
 import EnemyAnimationsPanel from "./EnemyAnimationsPanel";
 import CapturedChipsPanel from "./CapturedChipsPanel";
 import CapturedPanel from "./CapturedPanel";

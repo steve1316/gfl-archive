@@ -4,8 +4,7 @@ import { memo, useMemo, useState } from "react";
 import { Box, LinearProgress, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import LevelSlider from "../../components/LevelSlider";
-import StarRankPicker from "../../components/StarRankPicker";
+import { LevelSlider, StarRankPicker } from "archive-kit";
 import { HOC_MAX_STARS, HOC_STAT_KEYS, HOC_STAT_LABELS, bestHocStats, hocChipStats, hocStats } from "../../lib/hocStats";
 import type { Hoc, HocConstants } from "../../types/hoc";
 

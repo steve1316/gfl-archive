@@ -2,9 +2,8 @@ import { memo } from "react";
 
 import { Avatar, useTheme } from "@mui/material";
 
-import FilterChip from "../../components/FilterChip";
-import { ChipRow, ChipRowDivider, RarityChipRow } from "../../components/FilterRows";
-import type { RarityFilterEntry, SimpleFilterEntry } from "../../components/FilterRows";
+import { ChipRow, ChipRowDivider, FilterChip, RarityChipRow } from "archive-kit";
+import type { RarityFilterEntry, SimpleFilterEntry } from "archive-kit";
 import { uiUrl } from "../../lib/assets";
 
 /** The Mod chip's icon avatar, built once since it is a prop of a memoised chip. */

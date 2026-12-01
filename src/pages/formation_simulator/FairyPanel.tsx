@@ -3,8 +3,7 @@ import { memo, useCallback, useMemo } from "react";
 import { Box, Button, Card, CardContent, FormControl, MenuItem, Select, Typography } from "@mui/material";
 import type { SelectChangeEvent, SxProps, Theme } from "@mui/material";
 
-import LevelSlider from "../../components/LevelSlider";
-import StarRankPicker from "../../components/StarRankPicker";
+import { LevelSlider, StarRankPicker } from "archive-kit";
 import { FAIRY_MAX_STARS, FAIRY_STAT_KEYS, FAIRY_STAT_LABELS, effectiveStars, fairyStats, formatFairyStat } from "../../lib/fairyStats";
 import type { FairySetup } from "../../lib/formation/codec";
 import type { FairyData } from "../../types/fairy";

@@ -4,13 +4,11 @@ import type { ChangeEvent } from "react";
 import { Box, ButtonBase, InputAdornment, TextField, Typography, useTheme } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 
-import ArtPlaceholder from "../../components/ArtPlaceholder";
+import { ArtPlaceholder, FilterChip, matchesAnyName, normaliseName } from "archive-kit";
 import { TypeBadge } from "../../components/DollBadges";
-import FilterChip from "../../components/FilterChip";
 import { imageUrl } from "../../lib/assets";
 import { searchIndex } from "../../lib/data";
 import { MOD_ID_OFFSET } from "../../lib/formation/pipeline";
-import { matchesAnyName, normaliseName } from "../../lib/nameSearch";
 import { hasDollArt } from "../../lib/processData";
 import type { FormationData } from "../../types/formation";
 import { toggleInSet } from "./toggleInSet";

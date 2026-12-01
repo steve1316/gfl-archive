@@ -3,11 +3,8 @@ import { memo, useMemo } from "react";
 import { Card, CardActionArea, CardMedia, Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 
-import { cardArtSx } from "../lib/artLayout";
-import { findNameMatch } from "../lib/nameSearch";
-import ArtPlaceholder from "./ArtPlaceholder";
+import { ArtPlaceholder, cardArtSx, findNameMatch, HighlightedName } from "archive-kit";
 import { RarityLabel, TypeBadge } from "./DollBadges";
-import HighlightedName from "./HighlightedName";
 
 /** Props for DollCard. */
 interface DollCardProps {
