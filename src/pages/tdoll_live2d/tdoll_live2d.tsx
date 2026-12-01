@@ -48,7 +48,9 @@ const styles = {
 	footer: { display: "flex", flexDirection: "column", alignItems: "center", gap: 1, p: 1 },
 	pickerRow: { display: "flex", gap: 1, flexWrap: "wrap", justifyContent: "center", "& .MuiToggleButton-root": { color: "common.white" } },
 	tiles: { display: "flex", flexWrap: "wrap", justifyContent: "center", listStyle: "none", p: 0, m: 0, gap: 0.5 },
-	dialogueLine: { mt: 0.5, fontStyle: "italic", color: "common.white", opacity: 0.85, textAlign: "center", px: 2 }
+	// Every quote sits in the same grid cell, so the area keeps the height of the longest one whichever motion is playing.
+	quoteArea: { display: "grid", alignSelf: "stretch", mt: 0.5, "& > *": { gridArea: "1 / 1" } },
+	dialogueLine: { fontStyle: "italic", color: "common.white", opacity: 0.85, textAlign: "center", px: 2 }
 } satisfies Record<string, SxProps<Theme>>;
 
 /**
@@ -188,6 +190,8 @@ export default function TDollLive2d() {
 	// Read with ?? rather than a strict null check, since a motion's line is optional and can be omitted entirely.
 	const activeMotion = motions?.find((entry) => entry.model3Group === live2dStage.motion);
 	const dialogueLine = activeMotion?.line ?? null;
+	// Each distinct quote this model has. The stage would otherwise grow and shrink as motions with and without one take turns.
+	const quotes = useMemo(() => [...new Set((motions ?? []).flatMap((entry) => (entry.line ? [entry.line] : [])))], [motions]);
 
 	useEffect(() => {
 		let active = true;
@@ -369,10 +373,14 @@ export default function TDollLive2d() {
 						))}
 					</Box>
 
-					{dialogueLine ? (
-						<Typography variant="body2" sx={styles.dialogueLine}>
-							{dialogueLine}
-						</Typography>
+					{quotes.length > 0 ? (
+						<Box sx={styles.quoteArea} aria-live="polite">
+							{quotes.map((quote) => (
+								<Typography key={quote} variant="body2" sx={styles.dialogueLine} style={{ visibility: quote === dialogueLine ? "visible" : "hidden" }}>
+									{quote}
+								</Typography>
+							))}
+						</Box>
 					) : null}
 				</Box>
 			) : null}
