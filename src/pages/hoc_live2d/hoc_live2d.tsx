@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, Typography } from "@mui/material";
@@ -8,13 +8,14 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, FilterChip, LoadError, useZoomPan } from "archive-kit";
 import { hocLive2dModelUrl } from "../../lib/assets";
 import { hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import { motionTabs, useHocLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
 import NotFound404 from "../../not_found_404";
+import { HocViewerSwitch, useHocViewerClose } from "../hoc/HocViewerSwitch";
 
 const styles = {
 	root: { position: "fixed", inset: 0, bgcolor: "common.black", zIndex: (theme: Theme) => theme.zIndex.modal, display: "flex", flexDirection: "column" },
@@ -41,12 +42,8 @@ const styles = {
  */
 export default function HocLive2d() {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
-	const location = useLocation();
 	const { data, loadFailed, retry } = useHocs();
-
-	// Captured at open, so a pasted link's `default` key is read before anything else changes the location.
-	const openedKey = useRef(location.key);
+	const close = useHocViewerClose(id);
 
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -60,17 +57,6 @@ export default function HocLive2d() {
 	const tabs = useMemo(() => motionTabs(motions ?? []), [motions]);
 
 	const live2dStage = useLive2dStage(canvasRef, modelUrl, tabs, zoom.containerRef);
-
-	// Opened from the HOC page, going back returns to it. Opened from a pasted link there is nothing to go back to, so the HOC page opens instead.
-	const close = useCallback(() => {
-		if (openedKey.current !== "default") {
-			void navigate(-1);
-			return;
-		}
-		void navigate(`/hoc/${id ?? ""}`, { replace: true });
-	}, [navigate, id]);
-
-	useCloseOnEscape(close);
 
 	useEffect(() => {
 		if (hoc) {
@@ -101,6 +87,7 @@ export default function HocLive2d() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{hoc?.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
+				{hosted ? <HocViewerSwitch hocId={hoc.id} mode="live2d" /> : null}
 				{hosted ? <ArtZoomControls zoom={zoom} /> : null}
 			</Box>
 

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useParams } from "react-router-dom";
 
 // MaterialUI imports
 import { Box, IconButton, Typography } from "@mui/material";
@@ -8,11 +8,12 @@ import type { SxProps, Theme } from "@mui/material";
 // MaterialUI icon imports
 import CloseIcon from "@mui/icons-material/Close";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useZoomPan } from "archive-kit";
 import { hocFullArtUrl } from "../../lib/assets";
 import { hasHocArt } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import NotFound404 from "../../not_found_404";
+import { HocViewerSwitch, useHocViewerClose } from "../hoc/HocViewerSwitch";
 
 const styles = {
 	root: { position: "fixed", inset: 0, bgcolor: "common.black", zIndex: (theme: Theme) => theme.zIndex.modal, display: "flex", flexDirection: "column" },
@@ -35,12 +36,8 @@ const styles = {
  */
 export default function HocArt() {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
-	const location = useLocation();
 	const { data, loadFailed, retry } = useHocs();
-
-	// Captured at open, so a pasted link's `default` key is read before anything else changes the location.
-	const openedKey = useRef(location.key);
+	const close = useHocViewerClose(id);
 
 	// The art element fills the stage, so its box is the stage's size and its natural size gives the drawn picture's shape.
 	const artRef = useRef<HTMLImageElement | null>(null);
@@ -51,17 +48,6 @@ export default function HocArt() {
 
 	const hoc = data?.items.find((entry) => String(entry.id) === id);
 	const hosted = hoc !== undefined && hasHocArt(hoc.id, "full");
-
-	// Opened from the HOC page, going back returns to it. Opened from a pasted link there is nothing to go back to, so the HOC page opens instead.
-	const close = useCallback(() => {
-		if (openedKey.current !== "default") {
-			void navigate(-1);
-			return;
-		}
-		void navigate(`/hoc/${id ?? ""}`, { replace: true });
-	}, [navigate, id]);
-
-	useCloseOnEscape(close);
 
 	useEffect(() => {
 		if (hoc) {
@@ -82,6 +68,7 @@ export default function HocArt() {
 				<Typography variant="h6" noWrap sx={styles.title}>
 					{hoc?.name ?? (loadFailed ? "" : "Loading...")}
 				</Typography>
+				{hosted ? <HocViewerSwitch hocId={hoc.id} mode="art" /> : null}
 				{hosted ? <ArtZoomControls zoom={zoom} /> : null}
 			</Box>
 
