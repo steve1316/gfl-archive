@@ -88,6 +88,14 @@ export interface StoryChapter {
 	missions: StoryMission[];
 }
 
+/** A cover's hand-picked framing for the story index's banner and thumbnail. */
+export interface CoverFraming {
+	/** Where the cover is anchored when cropped, as a CSS background position such as `40.5% 22%`. */
+	position: string;
+	/** How far the cover is scaled up around that point, from 1 to 3. Absent means 1. */
+	zoom?: number;
+}
+
 /** A chapter as the index lists it, without its missions. */
 export interface StoryChapterSummary {
 	/** The game's `story_playback` row id, used to fetch the chapter. */
@@ -104,8 +112,8 @@ export interface StoryChapterSummary {
 	missions: number;
 	/** The background drawn behind the chapter's row and banner, as a published scene code. */
 	cover: string;
-	/** Where the cover is anchored when cropped, as a CSS background position such as `40% 22%`. Absent means centred. */
-	coverFocus?: string;
+	/** The cover's hand-picked framing. Absent means centred at full size. */
+	coverFraming?: CoverFraming;
 }
 
 /** The story index: every chapter, without their missions or scenes. */

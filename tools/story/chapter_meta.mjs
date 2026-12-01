@@ -10,7 +10,8 @@ export const FALLBACK_COVER = "作战室avg";
 export const BACKGROUND_WASHES = new Set(["black", "white"]);
 
 /** A hand-picked focus point: two whole percents, across then down, such as `40% 22%`. */
-const FOCUS_PATTERN = /^(\d{1,3})% (\d{1,3})%$/;
+const FOCUS_PATTERN = /^(\d{1,3}(?:\.\d)?)% (\d{1,3}(?:\.\d)?)%$/;
+const MAX_ZOOM = 3;
 
 /** A main story scene code: chapter, mission and part, then an optional lone capital such as the `E` of an emergency mission. */
 const SCENE_CODE = /^(\d+-\d+-\d+)([A-Z](?![a-z]))?/;
@@ -77,20 +78,26 @@ export function pickCover(curated, sceneBackgrounds, published, warn) {
 }
 
 /**
- * Keep the hand-picked focus points that are a valid CSS position, and warn about the rest.
+ * @typedef {{ position: string, zoom?: number }} CoverFraming A cover's hand-picked framing: a CSS background position and how far to scale up around it.
+ */
+
+/**
+ * Keep the hand-picked framings that are a valid CSS position with an optional zoom, and warn about the rest.
  *
- * @param {Record<string, unknown>} focus The parsed focus file, cover code to position.
- * @param {(message: string) => void} warn Called once for each value that is not two percents from 0% to 100%.
- * @returns {Map<string, string>} The usable points by cover code, in file order.
+ * @param {Record<string, unknown>} focus The parsed focus file, cover code to `{ position, zoom? }`.
+ * @param {(message: string) => void} warn Called once for each framing that is not two percents from 0% to 100% with a zoom from 1 to 3.
+ * @returns {Map<string, CoverFraming>} The usable framings by cover code, in file order.
  */
 export function readCoverFocus(focus, warn) {
 	const kept = new Map();
 	for (const [code, value] of Object.entries(focus)) {
-		const match = typeof value === "string" ? FOCUS_PATTERN.exec(value) : null;
-		if (match && Number(match[1]) <= 100 && Number(match[2]) <= 100) {
-			kept.set(code, value);
+		const match = typeof value?.position === "string" ? FOCUS_PATTERN.exec(value.position) : null;
+		const zoom = value?.zoom;
+		const zoomValid = zoom === undefined || (typeof zoom === "number" && zoom >= 1 && zoom <= MAX_ZOOM);
+		if (match && Number(match[1]) <= 100 && Number(match[2]) <= 100 && zoomValid) {
+			kept.set(code, zoom === undefined ? { position: value.position } : { position: value.position, zoom });
 		} else {
-			warn(`${code}: focus ${JSON.stringify(value)} is not two percents from 0% to 100%`);
+			warn(`${code}: framing ${JSON.stringify(value)} is not two percents from 0% to 100% with a zoom from 1 to ${MAX_ZOOM}`);
 		}
 	}
 	return kept;
@@ -99,7 +106,7 @@ export function readCoverFocus(focus, warn) {
 /**
  * Find the focus points whose cover no chapter uses, such as a typo or a cover that changed upstream.
  *
- * @param {Map<string, string>} focus The usable points by cover code.
+ * @param {Map<string, CoverFraming>} focus The usable framings by cover code.
  * @param {Set<string>} covers Every cover the story index uses.
  * @returns {string[]} The unmatched cover codes, in the map's order.
  */

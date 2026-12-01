@@ -6,12 +6,14 @@ import type { SxProps, Theme } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import { LoadError } from "archive-kit";
-import { storyBackgroundUrl } from "../../lib/assets";
 import type { StoryChapter, StoryChapterSummary } from "../../types/story";
-import { pane } from "./styles";
+import { coverLayer, coverLayerStyle, pane } from "./styles";
 
 /** The most placeholder rows drawn while a chapter loads. The longest chapter has 94 missions, which is far more than fits on screen. */
 const SKELETON_ROWS = 8;
+
+/** The height of every chapter banner, desktop and phone alike. The cover framings in `tools/data/story_cover_focus.json` were picked at this height. */
+const BANNER_HEIGHT = 240;
 
 const styles = {
 	banner: {
@@ -19,14 +21,15 @@ const styles = {
 		display: "flex",
 		flexDirection: "column",
 		justifyContent: "flex-end",
-		minHeight: 240,
+		minHeight: BANNER_HEIGHT,
 		px: 2.5,
 		pt: 2.25,
 		pb: 2,
 		borderBottom: 1,
 		borderColor: "divider",
-		backgroundSize: "cover",
-		backgroundPosition: "center",
+		overflow: "hidden",
+		// Keeps the art layer's negative z-index inside the banner, under the gradient and the text.
+		isolation: "isolate",
 		"&::before": {
 			content: '""',
 			position: "absolute",
@@ -36,7 +39,8 @@ const styles = {
 				return `linear-gradient(180deg, ${alpha(paper, 0.13)} 0%, ${alpha(paper, 0.67)} 55%, ${paper} 100%)`;
 			}
 		},
-		"& > *": { position: "relative" }
+		"& > *": { position: "relative" },
+		"& > .art": { ...coverLayer, zIndex: -1, backgroundSize: "cover" }
 	},
 	back: { position: "absolute", top: 8, left: 8, bgcolor: (theme: Theme) => alpha(theme.palette.background.paper, 0.7), "&:hover": { bgcolor: "background.paper" } },
 	group: { color: "text.secondary" },
@@ -90,7 +94,8 @@ function ChapterPanel({ summary, group, chapter, failed, onRetry, backTo }: Chap
 
 	return (
 		<Box component="section" aria-labelledby="story-chapter-title" sx={pane}>
-			<Box sx={styles.banner} style={{ backgroundImage: `url("${storyBackgroundUrl(summary.cover)}")`, backgroundPosition: summary.coverFocus }}>
+			<Box sx={styles.banner}>
+				<span className="art" style={coverLayerStyle(summary)} />
 				{backTo && (
 					<IconButton component={RouterLink} to={backTo} aria-label="All chapters" sx={styles.back}>
 						<ArrowBackIcon />

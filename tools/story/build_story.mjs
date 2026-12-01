@@ -275,8 +275,8 @@ export function buildStory(upstream, dir) {
 			order: row.order,
 			missions: listed.length,
 			cover,
-			// Left out of the JSON when no focus is picked, so the site centres the cover.
-			coverFocus: focus.get(cover)
+			// Left out of the JSON when no framing is picked, so the site centres the cover at full size.
+			coverFraming: focus.get(cover)
 		});
 		chapters.set(row.id, { id: row.id, missions: listed });
 	}

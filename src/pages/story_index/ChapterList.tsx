@@ -4,10 +4,9 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Typography, alpha, styled } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import { storyBackgroundUrl } from "../../lib/assets";
 import type { StoryChapterSummary } from "../../types/story";
 import type { ChapterGroup } from "./groups";
-import { pane } from "./styles";
+import { coverLayer, coverLayerStyle, pane } from "./styles";
 
 /** How far past the visible list a row's art starts loading, so it is usually in place before the row scrolls in. */
 const ART_MARGIN = "200px 0px";
@@ -58,12 +57,11 @@ const ChapterLink = styled(RouterLink)(({ theme }) => {
 			bottom: 0,
 			right: 0,
 			left: "50%",
-			backgroundSize: "100% auto",
-			backgroundPosition: "50% 50%",
-			backgroundRepeat: "no-repeat",
+			overflow: "hidden",
 			opacity: 0.55,
 			transition: "opacity .2s"
 		},
+		"& .art > span": { ...coverLayer, backgroundSize: "100% auto" },
 		"& .art::after": { content: '""', position: "absolute", inset: 0, background: `linear-gradient(90deg, ${paper} 0%, ${alpha(paper, 0)} 50%)` },
 		"&:hover .art, &[aria-current] .art, &:focus-visible .art": { opacity: 1 },
 		"&[aria-current]": { boxShadow: `inset 3px 0 ${theme.palette.secondary.main}` },
@@ -95,7 +93,7 @@ interface ChapterRowProps {
 const ChapterRow = memo(function ChapterRow({ chapter, showArt, current, onIntent }: ChapterRowProps) {
 	return (
 		<ChapterLink to={`/story/${chapter.id}`} data-chapter={chapter.id} aria-current={current ? "page" : undefined} onMouseEnter={() => onIntent(chapter.id)} onFocus={() => onIntent(chapter.id)}>
-			<span className="art" style={showArt ? { backgroundImage: `url("${storyBackgroundUrl(chapter.cover)}")`, backgroundPosition: chapter.coverFocus } : undefined} />
+			<span className="art">{showArt && <span style={coverLayerStyle(chapter)} />}</span>
 			<span className="label">{chapter.label}</span>
 			<span className="name">{chapter.name}</span>
 			<span className="count">{chapter.missions}</span>

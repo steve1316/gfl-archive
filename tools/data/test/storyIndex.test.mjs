@@ -57,31 +57,44 @@ test("no curated cover and no published background gives the generic room", () =
 	);
 });
 
-test("a focus of two percents is kept as written", () => {
+test("a framing with a position and an optional zoom is kept as written", () => {
 	const warnings = [];
-	const focus = readCoverFocus({ "cg.2-6": "40% 22%", "13cg2": "0% 100%" }, (message) => warnings.push(message));
+	const focus = readCoverFocus({ "cg.2-6": { position: "40.5% 22%" }, "13cg2": { position: "0% 100%", zoom: 1.35 }, edge: { position: "100% 0%", zoom: 3 } }, (message) => warnings.push(message));
 	assert.deepEqual(
 		[...focus],
 		[
-			["cg.2-6", "40% 22%"],
-			["13cg2", "0% 100%"]
+			["cg.2-6", { position: "40.5% 22%" }],
+			["13cg2", { position: "0% 100%", zoom: 1.35 }],
+			["edge", { position: "100% 0%", zoom: 3 }]
 		]
 	);
 	assert.deepEqual(warnings, []);
 });
 
-test("a focus that is not two percents from 0 to 100 warns and is dropped", () => {
+test("a framing with a bad position or a zoom outside 1 to 3 warns and is dropped", () => {
 	const warnings = [];
-	const focus = readCoverFocus({ a: "40%,22%", b: "140% 20%", c: 40, d: "40% 22%" }, (message) => warnings.push(message));
-	assert.deepEqual([...focus.keys()], ["d"]);
-	assert.equal(warnings.length, 3);
+	const focus = readCoverFocus(
+		{
+			a: { position: "40%,22%" },
+			b: { position: "140% 20%" },
+			c: "40% 22%",
+			d: { position: "40% 22%", zoom: 0.5 },
+			e: { position: "40% 22%", zoom: "2" },
+			f: { position: "40% 22%", zoom: 3.5 },
+			g: { position: "40% 22%", zoom: null },
+			h: { position: "40% 22%", zoom: 2 }
+		},
+		(message) => warnings.push(message)
+	);
+	assert.deepEqual([...focus.keys()], ["h"]);
+	assert.equal(warnings.length, 7);
 	assert.match(warnings[0], /^a: /);
 });
 
 test("a focus key with no matching cover is reported", () => {
 	const focus = new Map([
-		["cg.2-6", "40% 22%"],
-		["gone", "50% 10%"]
+		["cg.2-6", { position: "40% 22%" }],
+		["gone", { position: "50% 10%" }]
 	]);
 	assert.deepEqual(staleFocusKeys(focus, new Set(["cg.2-6"])), ["gone"]);
 });
