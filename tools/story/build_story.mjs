@@ -183,7 +183,7 @@ export function buildStory(upstream, dir) {
 	const published = new Set(JSON.parse(fs.readFileSync(MANIFEST_FILE, "utf8")).story?.backgrounds ?? []);
 	const coverWarnings = [];
 	const focusWarnings = [];
-	const focus = readCoverFocus(fs.existsSync(FOCUS_FILE) ? JSON.parse(fs.readFileSync(FOCUS_FILE, "utf8")) : {}, (message) => focusWarnings.push(message));
+	const focus = readCoverFocus(JSON.parse(fs.readFileSync(FOCUS_FILE, "utf8")), (message) => focusWarnings.push(message));
 
 	// Which chapter owns each campaign id, so a mission can find its chapter.
 	const chapterOf = new Map();
@@ -275,7 +275,8 @@ export function buildStory(upstream, dir) {
 			order: row.order,
 			missions: listed.length,
 			cover,
-			...(focus.has(cover) && { coverFocus: focus.get(cover) })
+			// Left out of the JSON when no focus is picked, so the site centres the cover.
+			coverFocus: focus.get(cover)
 		});
 		chapters.set(row.id, { id: row.id, missions: listed });
 	}

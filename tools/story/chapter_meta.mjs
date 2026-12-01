@@ -1,6 +1,6 @@
 /**
- * What the story index shows for each chapter and mission beyond the game's own fields: a mission's number, a chapter's cover and its focus point, and
- * names repaired where upstream stored UTF-8 as Latin-1.
+ * What the story index shows for each chapter and mission beyond the game's own fields: a mission's number, a chapter's cover and focus point,
+ * and names repaired where upstream stored UTF-8 as Latin-1.
  */
 
 /** The generic room a chapter falls back to when it has no curated cover and no published background of its own. */
@@ -8,6 +8,9 @@ export const FALLBACK_COVER = "作战室avg";
 
 /** The two entries in the background table that are a wash rather than a picture, lowercased, so they never become a cover. */
 export const BACKGROUND_WASHES = new Set(["black", "white"]);
+
+/** A hand-picked focus point: two whole percents, across then down, such as `40% 22%`. */
+const FOCUS_PATTERN = /^(\d{1,3})% (\d{1,3})%$/;
 
 /** A main story scene code: chapter, mission and part, then an optional lone capital such as the `E` of an emergency mission. */
 const SCENE_CODE = /^(\d+-\d+-\d+)([A-Z](?![a-z]))?/;
@@ -72,9 +75,6 @@ export function pickCover(curated, sceneBackgrounds, published, warn) {
 	const usable = (name) => !BACKGROUND_WASHES.has(name.toLowerCase()) && published.has(name.toLowerCase());
 	return sceneBackgrounds.find(usable) ?? FALLBACK_COVER;
 }
-
-/** A hand-picked focus point: two whole percents, across then down, such as `40% 22%`. */
-const FOCUS_PATTERN = /^(\d{1,3})% (\d{1,3})%$/;
 
 /**
  * Keep the hand-picked focus points that are a valid CSS position, and warn about the rest.

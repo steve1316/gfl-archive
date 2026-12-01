@@ -8,7 +8,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { LoadError } from "archive-kit";
 import { storyBackgroundUrl } from "../../lib/assets";
 import type { StoryChapter, StoryChapterSummary } from "../../types/story";
-import { COVER_CENTRE, pane } from "./styles";
+import { pane } from "./styles";
 
 /** The most placeholder rows drawn while a chapter loads. The longest chapter has 94 missions, which is far more than fits on screen. */
 const SKELETON_ROWS = 8;
@@ -26,6 +26,7 @@ const styles = {
 		borderBottom: 1,
 		borderColor: "divider",
 		backgroundSize: "cover",
+		backgroundPosition: "center",
 		"&::before": {
 			content: '""',
 			position: "absolute",
@@ -89,7 +90,7 @@ function ChapterPanel({ summary, group, chapter, failed, onRetry, backTo }: Chap
 
 	return (
 		<Box component="section" aria-labelledby="story-chapter-title" sx={pane}>
-			<Box sx={styles.banner} style={{ backgroundImage: `url("${storyBackgroundUrl(summary.cover)}")`, backgroundPosition: summary.coverFocus ?? COVER_CENTRE }}>
+			<Box sx={styles.banner} style={{ backgroundImage: `url("${storyBackgroundUrl(summary.cover)}")`, backgroundPosition: summary.coverFocus }}>
 				{backTo && (
 					<IconButton component={RouterLink} to={backTo} aria-label="All chapters" sx={styles.back}>
 						<ArrowBackIcon />
