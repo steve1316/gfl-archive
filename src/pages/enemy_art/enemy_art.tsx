@@ -96,7 +96,7 @@ export default function EnemyArt() {
 
 	useEffect(() => {
 		if (opened) {
-			document.title = `${opened.name} - full art`;
+			document.title = opened.name;
 		}
 	}, [opened]);
 

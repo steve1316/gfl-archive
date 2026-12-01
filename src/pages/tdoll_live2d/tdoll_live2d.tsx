@@ -205,7 +205,7 @@ export default function TDollLive2d() {
 
 	useEffect(() => {
 		if (doll) {
-			document.title = `${doll.normal.name} Live2D`;
+			document.title = doll.normal.name;
 		}
 	}, [doll]);
 

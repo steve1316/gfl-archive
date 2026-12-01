@@ -66,7 +66,7 @@ export default function HOCPage() {
 
 	useEffect(() => {
 		if (hoc) {
-			document.title = `${hoc.name} - HOC`;
+			document.title = hoc.name;
 			document.querySelector('meta[name="description"]')?.setAttribute("content", `${hoc.name}, a ${hoc.className} Heavy Ordnance Corps unit`);
 		}
 	}, [hoc]);

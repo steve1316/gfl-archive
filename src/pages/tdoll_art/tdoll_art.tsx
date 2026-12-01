@@ -158,7 +158,7 @@ export default function TDollArt() {
 
 	useEffect(() => {
 		if (doll) {
-			document.title = `${doll.normal.name} - full art`;
+			document.title = doll.normal.name;
 		}
 	}, [doll]);
 

@@ -51,7 +51,7 @@ export default function HocArt() {
 
 	useEffect(() => {
 		if (hoc) {
-			document.title = `${hoc.name} art`;
+			document.title = hoc.name;
 		}
 	}, [hoc]);
 

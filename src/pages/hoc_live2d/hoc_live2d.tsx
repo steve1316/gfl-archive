@@ -60,7 +60,7 @@ export default function HocLive2d() {
 
 	useEffect(() => {
 		if (hoc) {
-			document.title = `${hoc.name} Live2D`;
+			document.title = hoc.name;
 		}
 	}, [hoc]);
 

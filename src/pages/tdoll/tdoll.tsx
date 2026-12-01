@@ -292,7 +292,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 	/* eslint-disable */
 	// Set HTML meta-data here using document API.
 	useEffect(() => {
-		document.title = `#${tdoll.normal.id} - ${tdoll.normal.name}`;
+		document.title = tdoll.normal.name;
 		document.querySelector('meta[name="description"]')?.setAttribute("content", `#${tdoll.normal.id} - ${tdoll.normal.name}`);
 	}, [tdoll]);
 

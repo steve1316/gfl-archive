@@ -240,7 +240,7 @@ export default function FairyPage() {
 
 	useEffect(() => {
 		if (fairy) {
-			document.title = `${fairy.name} - Fairy`;
+			document.title = fairy.name;
 			document.querySelector('meta[name="description"]')?.setAttribute("content", `${fairy.name}, a ${fairy.typeName} fairy`);
 		}
 	}, [fairy]);

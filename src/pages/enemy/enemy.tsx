@@ -260,7 +260,7 @@ export default function EnemyPage() {
 
 	useEffect(() => {
 		if (enemy) {
-			document.title = `${enemy.name} - Enemy`;
+			document.title = enemy.name;
 			document.querySelector('meta[name="description"]')?.setAttribute("content", `${enemy.name}, a ${enemy.faction} enemy in Girls' Frontline`);
 		}
 	}, [enemy]);

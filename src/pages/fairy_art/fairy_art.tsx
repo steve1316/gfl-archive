@@ -87,7 +87,7 @@ export default function FairyArt() {
 
 	useEffect(() => {
 		if (fairy) {
-			document.title = `${fairy.name} art`;
+			document.title = fairy.name;
 		}
 	}, [fairy]);
 

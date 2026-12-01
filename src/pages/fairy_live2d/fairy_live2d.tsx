@@ -101,7 +101,7 @@ export default function FairyLive2d() {
 
 	useEffect(() => {
 		if (fairy) {
-			document.title = `${fairy.name} Live2D`;
+			document.title = fairy.name;
 		}
 	}, [fairy]);
 
