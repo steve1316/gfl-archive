@@ -459,7 +459,9 @@ function widenToAllBones(box: number[], skeleton: any): void {
 function measurePadding(app: any, spine: any): ArtPadding {
 	const skeleton = spine.skeleton;
 	skeleton.setToSetupPose();
-	skeleton.updateWorldTransform();
+	// A zero-length update poses the bones and also moves the sprites onto them. Without it the sprites keep their construction-time
+	// placement, so the drawn box sits around the origin and adds fake padding under the feet, which framed the chibi high.
+	spine.update(0);
 	const box = [Infinity, -Infinity, Infinity, -Infinity];
 	if (!widenToVisibleBones(box, skeleton)) {
 		widenToAllBones(box, skeleton);
