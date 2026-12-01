@@ -6,7 +6,7 @@ import { Box, Container, Grid, Paper, Typography, alpha } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
 // Component imports
-import { LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { ANIMATIONS_COLUMN_WIDTH, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
 import NotFound404 from "../../not_found_404";
 import EnemyAnimationsPanel from "./EnemyAnimationsPanel";
 import CapturedChipsPanel from "./CapturedChipsPanel";
@@ -44,6 +44,11 @@ const styles = {
 	// The Animations card beside the hero, dropped by the hero's top padding so its top edge lines up with the portrait, and still ending level
 	// with the hero so its stage can take the slack.
 	besideHero: { mt: { md: 3 }, height: { md: "calc(100% - 24px)" } },
+	// The Animations card's column, the kit's fixed width shared with AK. Below md it is a grid fraction like the cards around it.
+	animationsColumn: { width: { md: ANIMATIONS_COLUMN_WIDTH.md, lg: ANIMATIONS_COLUMN_WIDTH.lg } },
+	// The hero grows into whatever the Animations column leaves. Its floor keeps Stats from also fitting in that first row, so Stats still wraps
+	// below with Abilities.
+	heroBesideAnimations: { minWidth: { md: "55%" } },
 	// The cards sharing a row fill it to the taller one from a medium screen up.
 	rowSection: {
 		height: { md: "100%" },
@@ -163,7 +168,7 @@ function EnemyDetail({ family, initialId }: EnemyDetailProps) {
 				                page. On a phone everything stacks, with the animations last since they are the heaviest to load. **************/}
 				<Grid container spacing={2}>
 					{/************** The archive's entry: portrait, badges, name, variant pills, Captured toggle, lore, counter and profile **************/}
-					<Grid size={{ xs: 12, md: 7, lg: 8 }} sx={{ order: 0 }}>
+					<Grid size={rig !== null ? { xs: 12, md: "grow" } : { xs: 12, md: 7, lg: 8 }} sx={[{ order: 0 }, rig !== null && styles.heroBesideAnimations]}>
 						<EnemyHero
 							name={enemy.name}
 							id={enemy.id}
@@ -229,7 +234,7 @@ function EnemyDetail({ family, initialId }: EnemyDetailProps) {
 
 					{/************** The chibi, with the doll page's own controls **************/}
 					{rig !== null ? (
-						<Grid size={{ xs: 12, sm: 6, md: 5, lg: 4 }} sx={{ order: { xs: 3, sm: 2, md: 1 } }}>
+						<Grid size={{ xs: 12, sm: 6, md: "auto" }} sx={[{ order: { xs: 3, sm: 2, md: 1 } }, styles.animationsColumn]}>
 							<EnemyAnimationsPanel id={enemy.id} rig={rig} sx={styles.besideHero} />
 						</Grid>
 					) : null}
