@@ -5,4 +5,10 @@ services:
       args:
         VITE_ASSET_BASE_URL: /gfl-assets/
     volumes:
-      - ${GFL_ASSETS_DIR:?set GFL_ASSETS_DIR in .env to your gfl-archive-assets folder}:/usr/share/nginx/html/gfl-assets:ro
+      # Long syntax with `create_host_path: false`, so a mistyped path stops the start instead of mounting a new empty folder.
+      - type: bind
+        source: ${GFL_ASSETS_DIR:?set GFL_ASSETS_DIR in .env to your gfl-archive-assets folder}
+        target: /usr/share/nginx/html/gfl-assets
+        read_only: true
+        bind:
+          create_host_path: false
