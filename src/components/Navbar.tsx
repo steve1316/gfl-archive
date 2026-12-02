@@ -76,7 +76,9 @@ const options: SearchOption[] = [
 const styles = {
 	root: { flexGrow: 1 },
 	homeButton: { mr: 2 },
-	optionDetail: { whiteSpace: "pre", color: "text.secondary" },
+	optionDetail: { whiteSpace: "nowrap", color: "text.secondary" },
+	/** The search field's width, wider on larger screens so long names fit on one line. Phones use the full-width field the icon opens. */
+	searchBox: { width: "100%", minWidth: { xs: 0, sm: 300, md: 360, lg: 420 } },
 	optionTag: { ml: 1, fontSize: "0.7rem", fontWeight: 700, color: "text.secondary" },
 	title: { flexGrow: 1 },
 	search: (theme: Theme) => ({
@@ -180,16 +182,19 @@ const renderSearchOption = (optionProps: HTMLAttributes<HTMLLIElement> & { key: 
 	const { key, ...rest } = optionProps;
 	return (
 		<li key={key} {...rest}>
-			{parts.map((part, index) => (
-				<span key={index} style={{ fontWeight: part.highlight ? 1000 : 400 }}>
-					{part.text}
-				</span>
-			))}
-			{option.detail && (
-				<Box component="span" sx={styles.optionDetail}>
-					{` · ${option.detail}`}
-				</Box>
-			)}
+			{/* One inline span for the name and detail. As separate flex items in the row, the spaces beside the bold match were trimmed away. */}
+			<span>
+				{parts.map((part, index) => (
+					<span key={index} style={{ fontWeight: part.highlight ? 1000 : 400 }}>
+						{part.text}
+					</span>
+				))}
+				{option.detail && (
+					<Box component="span" sx={styles.optionDetail}>
+						{` · ${option.detail}`}
+					</Box>
+				)}
+			</span>
 			{option.tag && (
 				<Box component="span" sx={styles.optionTag}>
 					{option.tag}
@@ -345,7 +350,7 @@ export default function Navbar() {
 				getOptionKey={optionKey}
 				filterOptions={filterByName}
 				size="small"
-				sx={{ width: "100%", minWidth: { xs: 0, sm: 300 } }}
+				sx={styles.searchBox}
 				inputValue={searchValue}
 				onInputChange={handleInputChange}
 				onChange={handleOptionChange}
