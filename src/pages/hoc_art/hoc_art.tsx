@@ -13,6 +13,7 @@ import { hocFullArtUrl } from "../../lib/assets";
 import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { hasHocArt, hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
+import { hocTitle } from "../../lib/titles";
 import NotFound404 from "../../not_found_404";
 
 const styles = {
@@ -49,7 +50,7 @@ export default function HocArt() {
 	const hoc = data?.items.find((entry) => String(entry.id) === id);
 	const hosted = hoc !== undefined && hasHocArt(hoc.id, "full");
 
-	useDocumentTitle(hoc?.name);
+	useDocumentTitle(hoc ? `${hocTitle(hoc)} - Art` : null);
 
 	if (data !== null && hoc === undefined) {
 		return <NotFound404 message={`There is no HOC with the id ${id ?? ""}.`} />;

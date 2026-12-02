@@ -13,6 +13,7 @@ import { enemyFullArtUrl } from "../../lib/assets";
 import { loadEnemyDetails } from "../../lib/data";
 import { hasEnemyArt } from "../../lib/processData";
 import { useEnemies } from "../../lib/useEnemies";
+import { enemyTitle } from "../../lib/titles";
 import type { EnemyDetailsData } from "../../types/enemy";
 
 const styles = {
@@ -84,7 +85,7 @@ export default function EnemyArt() {
 	// the page of the tier they were actually looking at.
 	const close = useViewerClose(`/enemy/${current?.id ?? rawId ?? ""}`, current !== undefined);
 
-	useDocumentTitle(opened?.name);
+	useDocumentTitle(opened ? `${enemyTitle(opened)} - Art` : null);
 
 	const handleImageError = useCallback(() => setImageFailed(true), []);
 	const handleVariantChange = useCallback((_event: unknown, value: number | null) => {

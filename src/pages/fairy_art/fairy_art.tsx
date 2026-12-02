@@ -14,6 +14,7 @@ import { fairyFormUrl } from "../../lib/assets";
 import { fairyFormLabel } from "../../lib/fairyStats";
 import { hasFairyForm, hasFairyLive2d } from "../../lib/processData";
 import { useFairies } from "../../lib/useFairies";
+import { fairyTitle } from "../../lib/titles";
 import NotFound404 from "../../not_found_404";
 
 /** The form shown when the address names none or an invalid one, the fairy's highest rank. Mirrors `FairyConstants.forms.length`. */
@@ -75,7 +76,7 @@ export default function FairyArt() {
 	// The fairy page shows every form at once, so close has no form to carry over.
 	const close = useViewerClose(`/fairy/${id ?? ""}`);
 
-	useDocumentTitle(fairy?.name);
+	useDocumentTitle(fairy ? `${fairyTitle(fairy)} - Art` : null);
 
 	// Stable handlers, in step with the rest of the site.
 	// Replaces rather than pushes, so Back still closes the viewer in one step.

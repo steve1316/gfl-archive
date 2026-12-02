@@ -96,7 +96,7 @@ export default function Home() {
 	// Stable, so the memoised carousel does not re-render whenever the home page does.
 	const reshuffle = useCallback(() => setCarouselIds(randomDollIds(CAROUSEL_SIZE)), []);
 
-	useDocumentMeta({ title: "Griffin Archive", description: "Database for Girls' Frontline featuring T-Dolls, equipment, Fairies, HOCs and enemies" });
+	useDocumentMeta({ description: "Database for Girls' Frontline featuring T-Dolls, equipment, Fairies, HOCs and enemies" });
 
 	return (
 		<Box component="main" sx={styles.root}>

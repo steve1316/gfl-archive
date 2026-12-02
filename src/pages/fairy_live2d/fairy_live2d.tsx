@@ -16,6 +16,7 @@ import { hasFairyForm, hasFairyLive2d } from "../../lib/processData";
 import { useFairies } from "../../lib/useFairies";
 import { motionTabs, useFairyLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
+import { fairyTitle } from "../../lib/titles";
 import NotFound404 from "../../not_found_404";
 
 /**
@@ -89,7 +90,7 @@ export default function FairyLive2d() {
 	// The fairy page shows every form at once, so close has no form to carry over.
 	const close = useViewerClose(`/fairy/${id ?? ""}`);
 
-	useDocumentTitle(fairy?.name);
+	useDocumentTitle(fairy ? `${fairyTitle(fairy)} - Live2D` : null);
 
 	// Replaces rather than pushes, so Back still closes the viewer in one step, matching `fairy_art.tsx`'s form picker.
 	const handleStars = useCallback((next: number) => setSearchParams({ stars: String(next) }, { replace: true }), [setSearchParams]);

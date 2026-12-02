@@ -15,6 +15,7 @@ import { hasHocArt, hasHocLive2d } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
 import { motionTabs, useHocLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
+import { hocTitle } from "../../lib/titles";
 import NotFound404 from "../../not_found_404";
 
 const styles = {
@@ -58,7 +59,7 @@ export default function HocLive2d() {
 
 	const live2dStage = useLive2dStage(canvasRef, modelUrl, tabs, zoom.containerRef);
 
-	useDocumentTitle(hoc?.name);
+	useDocumentTitle(hoc ? `${hocTitle(hoc)} - Live2D` : null);
 
 	const handleTileToggle = useCallback((value?: string | number) => live2dStage.playMotion(String(value)), [live2dStage.playMotion]);
 

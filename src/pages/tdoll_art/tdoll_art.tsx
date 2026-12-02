@@ -9,6 +9,7 @@ import { ArtLive2dSwitch } from "../../components/ArtLive2dSwitch";
 import { skinFormKey, skinKeyOf } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import { useSkinLive2dForms } from "../../lib/useLive2dMotions";
+import { dollTitle } from "../../lib/titles";
 import NotFound404 from "../../not_found_404";
 import type { RawSkins, TDoll } from "../../types/tdoll";
 
@@ -192,7 +193,7 @@ export default function TDollArt() {
 	}, [id, current?.key, modSkin, damaged]);
 	const close = useViewerClose(home, Boolean(doll));
 
-	useDocumentTitle(doll?.normal.name);
+	useDocumentTitle(doll ? `${dollTitle((current?.key === "mod" || modSkin) && doll.mod ? doll.mod : doll.normal)} - Art` : null);
 
 	// Stable handlers, in step with the rest of the site.
 	const handleFormChange = useCallback(

@@ -19,6 +19,7 @@ import { skinFormKey } from "../../lib/assets";
 import { loadDollDetails, loadSpineRigs } from "../../lib/data";
 import { ANIMATIONS_BESIDE_HERO_SX, ANIMATIONS_COLUMN_SX, HERO_BESIDE_ANIMATIONS_SX } from "../../lib/layout";
 import { useSkinLive2dForms } from "../../lib/useLive2dMotions";
+import { dollTitle } from "../../lib/titles";
 import type { SpineDollEntry } from "../../types/spine";
 import type { TDoll as TDollData, TDollForm, TDollWithDetails } from "../../types/tdoll";
 
@@ -282,7 +283,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 	// useEffect and helper functions
 	///////////////////////////////////////////////////////////////////////////////////////////
 
-	useDocumentMeta({ title: tdoll.normal.name, description: `#${tdoll.normal.id} - ${tdoll.normal.name}` });
+	useDocumentMeta({ title: dollTitle(mode === 1 && tdoll.mod ? tdoll.mod : tdoll.normal), description: `#${tdoll.normal.id} - ${tdoll.normal.name}` });
 
 	// Spine replaces the animation GIFs entirely. The combat and dorm rigs are separate skeletons, and
 	// the dorm one often shares the combat atlas, which is why the index records the pair explicitly.

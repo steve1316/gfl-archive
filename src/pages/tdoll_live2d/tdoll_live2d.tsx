@@ -14,6 +14,7 @@ import { skinFormKey, skinLive2dModelUrl } from "../../lib/assets";
 import { loadDoll } from "../../lib/data";
 import { motionQuotes, motionTabs, resolveSkinLive2dVariant, useSkinLive2dForms, useSkinLive2dMotions } from "../../lib/useLive2dMotions";
 import { useLive2dStage } from "../../lib/useLive2dStage";
+import { dollTitle } from "../../lib/titles";
 import NotFound404 from "../../not_found_404";
 import type { TDoll } from "../../types/tdoll";
 
@@ -216,7 +217,7 @@ export default function TDollLive2d() {
 	}, [id, selection]);
 	const close = useViewerClose(home, selection !== undefined);
 
-	useDocumentTitle(doll?.normal.name);
+	useDocumentTitle(doll ? `${dollTitle(selection?.form === "mod" && doll.mod ? doll.mod : doll.normal)} - Live2D` : null);
 
 	const handleRetryLoad = useCallback(() => setLoadAttempt((current) => current + 1), []);
 

@@ -22,6 +22,7 @@ import { loadAssimilation, loadEnemyDetails, loadEnemySpineRigs } from "../../li
 import { ANIMATIONS_BESIDE_HERO_SX, ANIMATIONS_COLUMN_SX, HERO_BESIDE_ANIMATIONS_SX } from "../../lib/layout";
 import { hasEnemyArt } from "../../lib/processData";
 import { useEnemies } from "../../lib/useEnemies";
+import { enemyTitle } from "../../lib/titles";
 import type { AssimilationData, Enemy, EnemyDetailsData } from "../../types/enemy";
 import type { SpineRig } from "../../types/spine";
 
@@ -251,7 +252,7 @@ export default function EnemyPage() {
 	// Every tier of the same enemy, so the page can offer them as pills instead of making each one its own address.
 	const family = data === null || enemy === undefined ? [] : data.items.filter((entry) => entry.familyId === enemy.familyId);
 
-	useDocumentMeta({ title: enemy?.name, description: enemy ? `${enemy.name}, a ${enemy.faction} enemy in Girls' Frontline` : null });
+	useDocumentMeta({ title: enemy ? enemyTitle(enemy) : null, description: enemy ? `${enemy.name}, a ${enemy.faction} enemy in Girls' Frontline` : null });
 
 	if (loadFailed) {
 		return (

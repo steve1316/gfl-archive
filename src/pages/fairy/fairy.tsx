@@ -22,6 +22,7 @@ import { FAIRY_MAX_STARS, fairyForm, fairyFormLabel } from "../../lib/fairyStats
 import { hasFairyForm, hasFairyLive2d } from "../../lib/processData";
 import { useFairies } from "../../lib/useFairies";
 import { useFairyLive2dMotions } from "../../lib/useLive2dMotions";
+import { fairyTitle } from "../../lib/titles";
 import type { Fairy, FairyConstants, FairyTalent } from "../../types/fairy";
 
 const styles = {
@@ -238,7 +239,7 @@ export default function FairyPage() {
 
 	const fairy = data?.items.find((entry) => String(entry.id) === rawId);
 
-	useDocumentMeta({ title: fairy?.name, description: fairy ? `${fairy.name}, a ${fairy.typeName} fairy` : null });
+	useDocumentMeta({ title: fairy ? fairyTitle(fairy) : null, description: fairy ? `${fairy.name}, a ${fairy.typeName} fairy` : null });
 
 	if (loadFailed) {
 		return (

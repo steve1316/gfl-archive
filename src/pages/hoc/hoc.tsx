@@ -21,6 +21,7 @@ import { loadHocSpineRigs } from "../../lib/data";
 import { ANIMATIONS_COLUMN_SX, HERO_BESIDE_ANIMATIONS_SX } from "../../lib/layout";
 import { hasHocArt } from "../../lib/processData";
 import { useHocs } from "../../lib/useHocs";
+import { hocTitle } from "../../lib/titles";
 import type { HocSpineEntry } from "../../types/spine";
 
 const styles = {
@@ -62,7 +63,7 @@ export default function HOCPage() {
 	// Kept while the index loads, so the banner does not draw full width and then shrink.
 	const showAnimations = spineEntry !== null;
 
-	useDocumentMeta({ title: hoc?.name, description: hoc ? `${hoc.name}, a ${hoc.className} Heavy Ordnance Corps unit` : null });
+	useDocumentMeta({ title: hoc ? hocTitle(hoc) : null, description: hoc ? `${hoc.name}, a ${hoc.className} Heavy Ordnance Corps unit` : null });
 
 	// The rig index is fetched on its own, so a HOC page renders without waiting on it. A failed fetch just leaves the section out.
 	useEffect(() => {
