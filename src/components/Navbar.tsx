@@ -38,6 +38,8 @@ interface SearchOption {
 	firstLetter: string;
 	/** The page the option opens, such as `/tdoll/65` or `/hoc/1`. Also what tells a doll and a HOC with the same id apart. */
 	path: string;
+	/** Muted text after the name, the doll's type such as `HG`, mirroring the class AK shows beside its operators. Not matched against. */
+	detail?: string;
 	/** A short tag shown after the name for anything that is not a doll, such as "HOC". */
 	tag?: string;
 	/** Doll, HOC or fairy name, shown and matched against. */
@@ -53,7 +55,7 @@ interface SearchOption {
  * pulling all five data shards here cost 65 KB gzipped on every page including the 404.
  */
 const options: SearchOption[] = [
-	...searchIndex.map((entry) => ({ path: `/tdoll/${entry.id}`, name: entry.name, keys: [entry.name, ...(entry.aliases ?? [])].map(normaliseName) })),
+	...searchIndex.map((entry) => ({ path: `/tdoll/${entry.id}`, name: entry.name, detail: entry.type, keys: [entry.name, ...(entry.aliases ?? [])].map(normaliseName) })),
 	...hocSearchIndex.map((entry) => ({ path: `/hoc/${entry.id}`, tag: "HOC", name: entry.name, keys: [normaliseName(entry.name)] })),
 	...fairySearchIndex.map((entry) => ({ path: `/fairy/${entry.id}`, tag: "Fairy", name: entry.name, keys: [normaliseName(entry.name)] })),
 	...enemySearchIndex.map((entry) => ({ path: `/enemy/${entry.id}`, tag: "Enemy", name: entry.name, keys: [normaliseName(entry.name)] }))
@@ -74,6 +76,7 @@ const options: SearchOption[] = [
 const styles = {
 	root: { flexGrow: 1 },
 	homeButton: { mr: 2 },
+	optionDetail: { whiteSpace: "pre", color: "text.secondary" },
 	optionTag: { ml: 1, fontSize: "0.7rem", fontWeight: 700, color: "text.secondary" },
 	title: { flexGrow: 1 },
 	search: (theme: Theme) => ({
@@ -135,6 +138,14 @@ const groupByLetter = (option: SearchOption) => option.firstLetter;
 const optionLabel = (option: SearchOption) => option.name;
 
 /**
+ * The row key for a search option: its page, which stays unique where names repeat across categories.
+ *
+ * @param option The option.
+ * @returns Its page path.
+ */
+const optionKey = (option: SearchOption) => option.path;
+
+/**
  * Narrow the dropdown to dolls, HOCs and fairies whose name or old name holds the typed text, ignoring case, spaces and punctuation.
  *
  * @param list Every option.
@@ -174,6 +185,11 @@ const renderSearchOption = (optionProps: HTMLAttributes<HTMLLIElement> & { key: 
 					{part.text}
 				</span>
 			))}
+			{option.detail && (
+				<Box component="span" sx={styles.optionDetail}>
+					{` · ${option.detail}`}
+				</Box>
+			)}
 			{option.tag && (
 				<Box component="span" sx={styles.optionTag}>
 					{option.tag}
@@ -325,6 +341,8 @@ export default function Navbar() {
 				options={options}
 				groupBy={groupByLetter}
 				getOptionLabel={optionLabel}
+				// Keyed by page, not by name. Without this MUI keys each row by its label, and the 24 names shared across categories collide.
+				getOptionKey={optionKey}
 				filterOptions={filterByName}
 				size="small"
 				sx={{ width: "100%", minWidth: { xs: 0, sm: 300 } }}
