@@ -174,12 +174,16 @@ export default function TDollArt() {
 	const live2dForms = useSkinLive2dForms(doll ? doll.normal.id : undefined);
 	const live2dTo = doll && current ? live2dRoute(doll.normal.id, current.key, modSkin, damaged, live2dForms) : null;
 
+	// The art on screen belongs to the Mod when it is the Mod form, or a skin the Mod wears.
+	// A `mod=1` left over in the address after the reader picks the normal form does not count.
+	const currentKey = current?.key ?? "normal";
+	const modArt = currentKey === "mod" || (modSkin && skinKeyOf(currentKey) !== null);
+
 	// The doll page keeps its skin, Mod and damaged choice in its address, so close lands on it showing the art being viewed.
 	const home = useMemo(() => {
 		const back = new URLSearchParams();
-		const key = current?.key ?? "normal";
-		const skinKey = skinKeyOf(key);
-		if (key === "mod" || (modSkin && skinKey !== null)) {
+		const skinKey = skinKeyOf(currentKey);
+		if (modArt) {
 			back.set("mod", "1");
 		}
 		if (skinKey !== null) {
@@ -190,10 +194,10 @@ export default function TDollArt() {
 		}
 		const query = back.toString();
 		return `/tdoll/${id ?? ""}${query ? `?${query}` : ""}`;
-	}, [id, current?.key, modSkin, damaged]);
+	}, [id, currentKey, modArt, damaged]);
 	const close = useViewerClose(home, Boolean(doll));
 
-	useDocumentTitle(doll ? `${dollTitle(doll, current?.key === "mod" || modSkin)} - Art` : null);
+	useDocumentTitle(doll ? `${dollTitle(doll, modArt)} - Art` : null);
 
 	// Stable handlers, in step with the rest of the site.
 	const handleFormChange = useCallback(
