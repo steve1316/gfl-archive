@@ -283,7 +283,7 @@ function TDollContent({ doll, spine }: TDollContentProps) {
 	// useEffect and helper functions
 	///////////////////////////////////////////////////////////////////////////////////////////
 
-	useDocumentMeta({ title: dollTitle(mode === 1 && tdoll.mod ? tdoll.mod : tdoll.normal), description: `#${tdoll.normal.id} - ${tdoll.normal.name}` });
+	useDocumentMeta({ title: dollTitle(tdoll, mode === 1), description: `#${tdoll.normal.id} - ${tdoll.normal.name}` });
 
 	// Spine replaces the animation GIFs entirely. The combat and dorm rigs are separate skeletons, and
 	// the dorm one often shares the combat atlas, which is why the index records the pair explicitly.

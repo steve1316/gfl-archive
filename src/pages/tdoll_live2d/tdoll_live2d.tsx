@@ -217,7 +217,7 @@ export default function TDollLive2d() {
 	}, [id, selection]);
 	const close = useViewerClose(home, selection !== undefined);
 
-	useDocumentTitle(doll ? `${dollTitle(selection?.form === "mod" && doll.mod ? doll.mod : doll.normal)} - Live2D` : null);
+	useDocumentTitle(doll ? `${dollTitle(doll, selection?.form === "mod")} - Live2D` : null);
 
 	const handleRetryLoad = useCallback(() => setLoadAttempt((current) => current + 1), []);
 

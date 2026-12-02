@@ -4,13 +4,20 @@
 
 import type { RawForm } from "../types/tdoll";
 
+/** The fields of a T-Doll form its tab title reads. */
+type TitledForm = Pick<RawForm, "name" | "rarity" | "type">;
+
 /**
- * A T-Doll form's tab title, with its rarity and type. Rarity 1 is the collaboration "Extra" rarity, so it reads as a word, not a star count.
+ * A T-Doll's tab title, with the rarity and type of the form on screen. Rarity 1 is the collaboration "Extra" rarity, so it reads as a word.
  *
- * @param form The form on screen, normal or Mod.
+ * @param doll The doll, with its normal form and its Mod form or null.
+ * @param doll.normal The base form.
+ * @param doll.mod The Mod form, or null when the doll has none.
+ * @param isMod True when the page shows the Mod form. A doll with no Mod falls back to its normal form.
  * @returns The title, such as `SAA (4* HG)` or `Raiden Mei (Extra RF)`.
  */
-export function dollTitle(form: Pick<RawForm, "name" | "rarity" | "type">): string {
+export function dollTitle(doll: { normal: TitledForm; mod: TitledForm | null }, isMod: boolean): string {
+	const form = isMod && doll.mod ? doll.mod : doll.normal;
 	return `${form.name} (${form.rarity === 1 ? "Extra" : `${form.rarity}*`} ${form.type})`;
 }
 

@@ -193,7 +193,7 @@ export default function TDollArt() {
 	}, [id, current?.key, modSkin, damaged]);
 	const close = useViewerClose(home, Boolean(doll));
 
-	useDocumentTitle(doll ? `${dollTitle((current?.key === "mod" || modSkin) && doll.mod ? doll.mod : doll.normal)} - Art` : null);
+	useDocumentTitle(doll ? `${dollTitle(doll, current?.key === "mod" || modSkin)} - Art` : null);
 
 	// Stable handlers, in step with the rest of the site.
 	const handleFormChange = useCallback(
