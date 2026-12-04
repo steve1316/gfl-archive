@@ -33,11 +33,11 @@ const SORT_OPTIONS: SortOption<SortKey>[] = [
 	{ value: "buildTime", label: "Build time" }
 ];
 
-/** The sort key a fresh visit opens on, and the one saved filters without a valid sort fall back to. */
-const DEFAULT_SORT_KEY: SortKey = "release";
+/** The direction each sort key lands in when it is chosen. Rarity and release date read best from the top down, the rest read forwards. */
+const NATURAL_DESCENDING: Record<SortKey, boolean> = { id: false, name: false, rarity: true, release: true, buildTime: false };
 
-/** Whether the default sort runs descending, so the newest dolls come first. */
-const DEFAULT_SORT_DESCENDING = true;
+/** The sort key a fresh visit opens on, and the one saved filters without a valid sort fall back to. It opens newest first. */
+const DEFAULT_SORT_KEY: SortKey = "release";
 
 /** Compares names so digits order by value, putting "9A-91" before "43M", and case is ignored. Built once rather than per comparison. */
 const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -172,7 +172,7 @@ export default function TDoll_Index() {
 
 	/** What the results are sorted by, and whether the order is reversed. Not reset by Clear all, since it is not a filter. */
 	const [sortKey, setSortKey] = useState<SortKey>(DEFAULT_SORT_KEY);
-	const [sortDescending, setSortDescending] = useState(DEFAULT_SORT_DESCENDING);
+	const [sortDescending, setSortDescending] = useState(NATURAL_DESCENDING[DEFAULT_SORT_KEY]);
 
 	/**
 	 * The dolls matching the current filters.
@@ -289,7 +289,7 @@ export default function TDoll_Index() {
 			// Absent from filters saved before sorting existed, which then open on the default of newest first.
 			const savedSortKey = isSortKey(temp.sortKey) ? temp.sortKey : null;
 			setSortKey(savedSortKey ?? DEFAULT_SORT_KEY);
-			setSortDescending(savedSortKey === null ? DEFAULT_SORT_DESCENDING : temp.sortDescending === true);
+			setSortDescending(savedSortKey === null ? NATURAL_DESCENDING[DEFAULT_SORT_KEY] : temp.sortDescending === true);
 		}
 	}, []);
 
@@ -334,6 +334,19 @@ export default function TDoll_Index() {
 	const handleClearBuildTime = useCallback(() => setBuildTimeText(""), []);
 
 	const handleToggleSortDirection = useCallback(() => setSortDescending((descending) => !descending), []);
+
+	// A new key lands in the direction that key reads best in, so switching from Release date to Name gives A-Z rather than inheriting
+	// newest-first as Z-A. Re-picking the key already in use is left alone, since the reader may have flipped the arrow by hand since choosing it.
+	const handleSortKeyChange = useCallback(
+		(key: SortKey) => {
+			if (key === sortKey) {
+				return;
+			}
+			setSortKey(key);
+			setSortDescending(NATURAL_DESCENDING[key]);
+		},
+		[sortKey]
+	);
 
 	const handleLoadMore = useCallback(() => setShown((current) => current + PAGE_SIZE), []);
 
@@ -408,7 +421,7 @@ export default function TDoll_Index() {
 					sortId="tdoll-sort"
 					sortOptions={SORT_OPTIONS}
 					sortKey={sortKey}
-					onSortKeyChange={setSortKey}
+					onSortKeyChange={handleSortKeyChange}
 					sortDescending={sortDescending}
 					onToggleSortDirection={handleToggleSortDirection}
 				/>

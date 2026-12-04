@@ -35,6 +35,9 @@ const SORT_OPTIONS: SortOption<SortKey>[] = [
 	{ value: "reload", label: "Reload" }
 ];
 
+/** The direction each sort key lands in when it is chosen. Release date and the stats read best from the top down, class and name read forwards. */
+const NATURAL_DESCENDING: Record<SortKey, boolean> = { class: false, name: false, released: true, lethality: true, pierce: true, precision: true, reload: true };
+
 /** Compares names so digits order by value and case is ignored. Built once rather than per comparison. */
 const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -63,7 +66,7 @@ interface SavedFilters {
 }
 
 /** The state a first visit starts from. */
-const DEFAULT_FILTERS: SavedFilters = { classes: [], live2d: false, name: "", sortKey: "released", sortDescending: true };
+const DEFAULT_FILTERS: SavedFilters = { classes: [], live2d: false, name: "", sortKey: "released", sortDescending: NATURAL_DESCENDING.released };
 
 /** The class list before the data loads. Shared so the memoised rows keep a stable dependency. */
 const NO_CLASSES: string[] = [];
@@ -228,6 +231,19 @@ export default function HOCIndex() {
 
 	const handleToggleSortDirection = useCallback(() => setSortDescending((descending) => !descending), []);
 
+	// A new key lands in the direction that key reads best in, so switching from Release date to Name gives A-Z rather than inheriting
+	// newest-first as Z-A. Re-picking the key already in use is left alone, since the reader may have flipped the arrow by hand since choosing it.
+	const handleSortKeyChange = useCallback(
+		(key: SortKey) => {
+			if (key === sortKey) {
+				return;
+			}
+			setSortKey(key);
+			setSortDescending(NATURAL_DESCENDING[key]);
+		},
+		[sortKey]
+	);
+
 	// Clears the class chips and the name search for the panel's Clear all button. The sort is not a filter, so it stays.
 	const handleClearAll = useCallback(() => {
 		setSelectedClasses(new Set());
@@ -284,7 +300,7 @@ export default function HOCIndex() {
 					sortId="hoc-sort"
 					sortOptions={SORT_OPTIONS}
 					sortKey={sortKey}
-					onSortKeyChange={setSortKey}
+					onSortKeyChange={handleSortKeyChange}
 					sortDescending={sortDescending}
 					onToggleSortDirection={handleToggleSortDirection}
 				/>
