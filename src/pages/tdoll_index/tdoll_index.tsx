@@ -29,9 +29,15 @@ const SORT_OPTIONS: SortOption<SortKey>[] = [
 	{ value: "id", label: "ID" },
 	{ value: "name", label: "Name" },
 	{ value: "rarity", label: "Rarity" },
-	{ value: "release", label: "Global release" },
+	{ value: "release", label: "Release date" },
 	{ value: "buildTime", label: "Build time" }
 ];
+
+/** The sort key a fresh visit opens on, and the one saved filters without a valid sort fall back to. */
+const DEFAULT_SORT_KEY: SortKey = "release";
+
+/** Whether the default sort runs descending, so the newest dolls come first. */
+const DEFAULT_SORT_DESCENDING = true;
 
 /** Compares names so digits order by value, putting "9A-91" before "43M", and case is ignored. Built once rather than per comparison. */
 const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -165,8 +171,8 @@ export default function TDoll_Index() {
 	const [shown, setShown] = useState(PAGE_SIZE);
 
 	/** What the results are sorted by, and whether the order is reversed. Not reset by Clear all, since it is not a filter. */
-	const [sortKey, setSortKey] = useState<SortKey>("id");
-	const [sortDescending, setSortDescending] = useState(false);
+	const [sortKey, setSortKey] = useState<SortKey>(DEFAULT_SORT_KEY);
+	const [sortDescending, setSortDescending] = useState(DEFAULT_SORT_DESCENDING);
 
 	/**
 	 * The dolls matching the current filters.
@@ -280,9 +286,10 @@ export default function TDoll_Index() {
 			setNameQuery(typeof temp.nameQuery === "string" ? temp.nameQuery : "");
 			// Absent from filters saved before build time search existed.
 			setBuildTimeText(typeof temp.buildTime === "string" ? temp.buildTime : "");
-			// Absent from filters saved before sorting existed.
-			setSortKey(isSortKey(temp.sortKey) ? temp.sortKey : "id");
-			setSortDescending(temp.sortDescending === true);
+			// Absent from filters saved before sorting existed, which then open on the default of newest first.
+			const savedSortKey = isSortKey(temp.sortKey) ? temp.sortKey : null;
+			setSortKey(savedSortKey ?? DEFAULT_SORT_KEY);
+			setSortDescending(savedSortKey === null ? DEFAULT_SORT_DESCENDING : temp.sortDescending === true);
 		}
 	}, []);
 

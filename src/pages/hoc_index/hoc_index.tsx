@@ -63,7 +63,7 @@ interface SavedFilters {
 }
 
 /** The state a first visit starts from. */
-const DEFAULT_FILTERS: SavedFilters = { classes: [], live2d: false, name: "", sortKey: "class", sortDescending: false };
+const DEFAULT_FILTERS: SavedFilters = { classes: [], live2d: false, name: "", sortKey: "released", sortDescending: true };
 
 /** The class list before the data loads. Shared so the memoised rows keep a stable dependency. */
 const NO_CLASSES: string[] = [];
@@ -105,12 +105,14 @@ function readSavedFilters(): SavedFilters {
 	} catch {
 		return DEFAULT_FILTERS;
 	}
+	// A direction saved without a valid key is not kept, so old filters open on the default of newest first.
+	const sortKey = isSortKey(saved.sortKey) ? saved.sortKey : null;
 	return {
 		classes: Array.isArray(saved.classes) ? saved.classes.filter((label): label is string => typeof label === "string") : [],
 		live2d: saved.live2d === true,
 		name: typeof saved.name === "string" ? saved.name : "",
-		sortKey: isSortKey(saved.sortKey) ? saved.sortKey : "class",
-		sortDescending: saved.sortDescending === true
+		sortKey: sortKey ?? DEFAULT_FILTERS.sortKey,
+		sortDescending: sortKey === null ? DEFAULT_FILTERS.sortDescending : saved.sortDescending === true
 	};
 }
 
